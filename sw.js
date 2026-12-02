@@ -1,6 +1,6 @@
 // Generated at build time by tools/sw-plugin.ts. Precaches the app for offline use.
-const CACHE = "arp-mx5ujgmu";
-const FILES = ["./","./index.html","./favicon.svg","./assets/index-tg8Q89y4.js","./assets/index-DIZpuANb.css"];
+const CACHE = "arp-mx5v0hop";
+const FILES = ["./","./index.html","./favicon.svg","./assets/index-BjXHO5rj.js","./assets/index-CGfHZev-.css"];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('arp-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
