@@ -5,7 +5,7 @@
 // figures it states (facts), and frozen snapshots of the tables it was built from, each with its
 // query. The checker re-runs every query against the database and compares.
 import { addDays, long } from './dates'
-import { DATA_END, DICTIONARY, exposure, finishExposure, inInterval, isAlert, ostreviaCases, postMarketing, socTotals, tabulate, type Exposure, type SafetyCase, type Tabulation } from './safety'
+import { dataEnd, DICTIONARY, exposure, finishExposure, inInterval, isAlert, ostreviaCases, postMarketing, socTotals, tabulate, type Exposure, type SafetyCase, type Tabulation } from './safety'
 import { inForce, type Project, type Region } from './project'
 import type { Report as CalReport } from './calendar'
 
@@ -190,7 +190,7 @@ const numbersIn = (t: string) => {
 
 export function checkDraft(d: Draft, p: Project): NumFinding[] {
   const out: NumFinding[] = []
-  if (d.dlp > DATA_END) out.push({ rule: 'DATA', severity: 'medium', message: `The database holds cases up to ${DATA_END}; this report's DLP is ${d.dlp}, so its figures are incomplete.` })
+  if (d.dlp > dataEnd()) out.push({ rule: 'DATA', severity: 'medium', message: `The database holds cases up to ${dataEnd()}; this report's DLP is ${d.dlp}, so its figures are incomplete.` })
   const src = sourceFacts(d.type, d.start, d.dlp, p)
   const text = (id: string) => sectionText(d, p, id)
   // CON-01, CON-02

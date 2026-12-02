@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { TYPE_LABEL, type Report } from './domain/calendar'
 import type { Project } from './domain/project'
 import { buildDraft, checkDraft, documentHtml, FACTS, fillFacts, NUM_RULES, rebuild, SECTIONS, sectionHtml, type Draft } from './domain/reports'
-import { DATA_END } from './domain/safety'
+import { dataEnd } from './domain/safety'
 import { download } from './domain/store'
 import { btn, btnPrimary, field, panel } from './ui'
 import { cn } from './lib/utils'
@@ -17,7 +17,7 @@ export function ReportsView({ p, expected, drafts, setDrafts, who }: { p: Projec
   return (
     <section className={panel}>
       <h2 className="mb-1 font-semibold">Reports: PADER and India PSUR</h2>
-      <p className="mb-3 text-xs text-muted-foreground">From the calendar. The database runs to {DATA_END}, so reports with a later data lock point cannot be written yet. The PBRER and DSUR builders come in the next phases.</p>
+      <p className="mb-3 text-xs text-muted-foreground">From the calendar. The database runs to {dataEnd()} and grows by itself: each time the app opens it adds the cases received up to the end of the last full month, so a report becomes writable once its data lock point has passed and that month has ended. The PBRER and DSUR builders come in the next phases.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">Interval</th><th className="pr-2">Due</th><th className="pr-2">Draft</th><th /></tr></thead>
@@ -27,7 +27,7 @@ export function ReportsView({ p, expected, drafts, setDrafts, who }: { p: Projec
               <tr key={r.id} className="border-t border-border">
                 <td className="py-1 pr-2">{TYPE_LABEL[r.type]}</td><td className="pr-2 whitespace-nowrap">{r.start} to {r.dlp}</td><td className="pr-2">{r.due}</td>
                 <td className="pr-2 text-xs">{dr ? `${dr.status}, ${checkDraft(dr, p).filter((f) => f.severity === 'high').length} high findings` : '—'}</td>
-                <td>{r.dlp > DATA_END ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(r.id)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [r.id]: buildDraft(r, p, who) })); setOpen(r.id) }}>Start</button>}</td>
+                <td>{r.dlp > dataEnd() ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(r.id)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [r.id]: buildDraft(r, p, who) })); setOpen(r.id) }}>Start</button>}</td>
               </tr>
             )
           })}</tbody>

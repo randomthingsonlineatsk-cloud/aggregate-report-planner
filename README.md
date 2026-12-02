@@ -36,6 +36,11 @@ Workbench and IB editions from the Protocol Builder.
   15-day Alert status judged against the reference documents; interval and cumulative tabulations
   by SOC and PT; special situations; and an exposure calculator (units × strength ÷ DDD) on
   fictional quarterly sales.
+- **A database that extends itself**: the cases up to 30 September 2026 are fixed, so the missions'
+  answers never move. After that, each time the app opens it adds the cases received up to the end
+  of the last full month (and the sales to match), generating each new quarter from its own seed:
+  the same date always gives the same cases, and a new quarter never changes an earlier one. No
+  redeploy is needed; a report becomes writable once its data lock point and that month have passed.
 - **Reports**: PADER (narrative summary and analysis, 15-day Alert analysis, history of actions,
   index line listing) and India PSUR (the twelve Fifth Schedule headings), with live fields, frozen
   table snapshots that keep their query, and export to Word and print/PDF.

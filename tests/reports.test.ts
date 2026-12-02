@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest'
 import { ostrevia } from '../src/domain/project'
 import { calFor, gradeP1, gradeP2, P1, p2Draft } from '../src/domain/missions'
 import { buildDraft, checkDraft, documentHtml, fillFacts, rebuild, sourceFacts } from '../src/domain/reports'
-import { exposure, isAlert, ostreviaCases, tabulate, DDD_MG, finishExposure } from '../src/domain/safety'
+import { exposure, isAlert, ostreviaCases, tabulate, DDD_MG, finishExposure, dataEnd, FROZEN_END, sales, setToday } from '../src/domain/safety'
+import { extensionQuarter, extensionQuarters } from '../src/domain/pvdb'
 
 const who = { userId: 'u-test', classId: 'c1' }
 const p = ostrevia(who)
@@ -11,7 +12,7 @@ const rules = (d: ReturnType<typeof buildDraft>) => checkDraft(d, p).map((f) => 
 
 describe('safety data', () => {
   test('same post-marketing cases as the Signal Detection Lab, plus the HRP-301 SAEs', () => {
-    expect(ostreviaCases().length).toBe(801)
+    expect(ostreviaCases(FROZEN_END).length).toBe(800)
     expect(ostreviaCases().filter((c) => c.source === 'study').map((c) => c.id)).toContain('HRP-2026-00141')
   })
   test('15-day Alert: serious and not in the US label in force at receipt', () => {
@@ -30,6 +31,32 @@ describe('safety data', () => {
     const pd = e.lines.reduce((s, l) => s + (l.units * l.strengthMg) / DDD_MG, 0)
     expect(e.patientYears).toBe(Math.round(pd / 365.25))
     expect(finishExposure({ ...e, ddd: 10 }).patientYears).toBeGreaterThan(e.patientYears)
+  })
+})
+
+describe('automatic extension', () => {
+  test('the data end is the last day of the previous month, never before the fixed end', () => {
+    expect(dataEnd('2026-12-02')).toBe('2026-11-30'); expect(dataEnd('2027-03-01')).toBe('2027-02-28'); expect(dataEnd('2026-08-15')).toBe(FROZEN_END)
+  })
+  test('the fixed cases never change; a later end only adds cases', () => {
+    const a = ostreviaCases('2026-11-30'), b = ostreviaCases('2027-06-30')
+    expect(a.filter((c) => c.received <= FROZEN_END).map((c) => c.id)).toEqual(ostreviaCases(FROZEN_END).map((c) => c.id))
+    expect(b.filter((c) => c.received <= '2026-11-30').map((c) => c.id)).toEqual(a.map((c) => c.id))
+    expect(b.length).toBeGreaterThan(a.length)
+    expect(b.some((c) => c.id === 'HRP-2026-00900')).toBe(true)
+  })
+  test('a quarter is the same every time and IDs never clash', () => {
+    const q = extensionQuarters('2027-01-15')
+    expect(q.map((x) => x.id)).toEqual(['2026-Q4', '2027-Q1'])
+    expect(extensionQuarter('ostrevia', q[0]).map((c) => c.id)).toEqual(extensionQuarter('ostrevia', { ...q[0] }).map((c) => c.id))
+    const ids = ostreviaCases('2028-12-31').map((c) => c.id); expect(new Set(ids).size).toBe(ids.length)
+  })
+  test('sales extend with the data and leave earlier quarters alone', () => {
+    const a = sales('2026-09-30'), b = sales('2027-06-30')
+    expect(b.slice(0, a.length)).toEqual(a); expect(b.some((s) => s.quarter === '2027-Q2')).toBe(true)
+  })
+  test('a report becomes writable once its month has ended', () => {
+    setToday('2027-02-03'); expect(dataEnd()).toBe('2027-01-31'); setToday(null)
   })
 })
 

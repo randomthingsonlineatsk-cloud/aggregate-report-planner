@@ -3,14 +3,27 @@
 // the PV Intake Console hold. Listedness is judged against a reference document version; a US
 // 15-day Alert report is a serious and unexpected case from a spontaneous or literature source.
 // Every case is fictional; terms come from the Study Medical Dictionary (SMD 1.1), not MedDRA.
-import { database, type Case as BaseCase } from './pvdb'
+import { casesUntil, LAST_DLP, type Case as BaseCase } from './pvdb'
 import { codeTerm, SMD_VERSION } from './smd'
 import { inForce, type RefDoc, type RefKind, type Region } from './project'
-import { addDays, daysBetween } from './dates'
+import { addDays, daysBetween, today } from './dates'
 
 export const DICTIONARY = `SMD ${SMD_VERSION}`
-/** The database holds cases received up to this date. */
-export const DATA_END = '2026-09-30'
+/** The fixed part of the database ends here; every answer key lies on or before it. */
+export const FROZEN_END = LAST_DLP
+const LIMIT = '2035-12-31'
+let clock: string | null = null
+/** For tests and demonstrations: pretend today is another date (null = the real date). */
+export function setToday(d: string | null) { clock = d }
+/**
+ * The database grows by itself: it holds cases received up to the last day of the previous month,
+ * worked out from today's date each time the app opens. It never goes back before the fixed end.
+ */
+export function dataEnd(now = clock ?? today()): string {
+  const [y, m] = now.split('-').map(Number)
+  const end = new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10)
+  return end < FROZEN_END ? FROZEN_END : end > LIMIT ? LIMIT : end
+}
 
 export type Special = 'pregnancy' | 'overdose' | 'medication error' | 'lack of effect' | 'off-label use'
 export interface SafetyCase extends Omit<BaseCase, 'source'> {
@@ -44,12 +57,14 @@ const STUDY: SafetyCase[] = ([
   tto: null, dechallenge: 'unknown' as const, rechallenge: 'unknown' as const, confounders: [], complete: true, dupOf: null, special: [], study: 'HRP-301', sex: c.sex as 'male' | 'female', outcome: c.outcome as 'recovered', country: c.country as 'US' | 'EU' | 'IN',
 }))
 
-let cache: SafetyCase[] | null = null
-export function ostreviaCases(): SafetyCase[] {
-  if (cache) return cache
-  const pm = database().filter((c) => c.productId === 'ostrevia').map((c): SafetyCase => ({ ...c, special: special(c), study: null, arm: null, causality: null }))
-  cache = [...pm, ...STUDY].sort((a, b) => a.received.localeCompare(b.received) || a.id.localeCompare(b.id))
-  return cache
+const caches = new Map<string, SafetyCase[]>()
+/** Ostrevia's cases received up to the data end (today's, unless another end is given). */
+export function ostreviaCases(end = dataEnd()): SafetyCase[] {
+  const hit = caches.get(end); if (hit) return hit
+  const pm = casesUntil(end, ['ostrevia']).map((c): SafetyCase => ({ ...c, special: special(c), study: null, arm: null, causality: null }))
+  const out = [...pm, ...STUDY.filter((c) => c.received <= end)].sort((a, b) => a.received.localeCompare(b.received) || a.id.localeCompare(b.id))
+  caches.set(end, out)
+  return out
 }
 
 /** Listed in a reference document (the version in force in a region on a date). */
@@ -100,15 +115,15 @@ export const DDD_MG = 15
 export const LAUNCH: Record<Region, string> = { US: '2023-04-01', EU: '2023-07-01', IN: '2024-02-01' }
 
 export interface SalesRow { quarter: string; start: string; end: string; region: Region; formulation: string; units: number }
-let salesCache: SalesRow[] | null = null
-/** Fictional tablets sold per calendar quarter, region and strength, Q2 2023 to Q3 2026. */
-export function sales(): SalesRow[] {
-  if (salesCache) return salesCache
+const salesCaches = new Map<string, SalesRow[]>()
+/** Fictional tablets sold per calendar quarter, region and strength, from launch to the quarter that holds the data end. */
+export function sales(end = dataEnd()): SalesRow[] {
+  const hit = salesCaches.get(end); if (hit) return hit
   const out: SalesRow[] = []
   const base: Record<Region, number> = { US: 210000, EU: 150000, IN: 60000 }
-  for (let y = 2023; y <= 2026; y++) for (let q = 1; q <= 4; q++) {
+  for (let y = 2023; y <= Number(end.slice(0, 4)); y++) for (let q = 1; q <= 4; q++) {
     const start = `${y}-${String(3 * q - 2).padStart(2, '0')}-01`, end = addDays(q === 4 ? `${y + 1}-01-01` : `${y}-${String(3 * q + 1).padStart(2, '0')}-01`, -1)
-    if (start > DATA_END) continue
+    if (start > end) continue
     for (const region of ['US', 'EU', 'IN'] as Region[]) {
       if (end < LAUNCH[region]) continue
       const qs = Math.max(0, Math.round(daysBetween(LAUNCH[region], start) / 91))
@@ -119,7 +134,7 @@ export function sales(): SalesRow[] {
       }
     }
   }
-  salesCache = out
+  salesCaches.set(end, out)
   return out
 }
 

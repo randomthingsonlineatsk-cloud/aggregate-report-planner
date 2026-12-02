@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Project, Region } from './domain/project'
-import { DATA_END, DDD_MG, DICTIONARY, exposure, isAlert, listed, ostreviaCases, sales, socTotals, tabulate, type Special } from './domain/safety'
+import { dataEnd, FROZEN_END, DDD_MG, DICTIONARY, exposure, isAlert, listed, ostreviaCases, sales, socTotals, tabulate, type Special } from './domain/safety'
 import { exposureHtml, tabHtml } from './domain/reports'
 import { btn, field, L, panel } from './ui'
 import { cn } from './lib/utils'
@@ -21,7 +21,7 @@ export function DataView({ p }: { p: Project }) {
     <div className="flex flex-col gap-4">
       <section className={panel}>
         <h2 className="mb-1 font-semibold">Ostrevia safety database</h2>
-        <p className="mb-3 text-xs text-muted-foreground">{ostreviaCases().length} fictional cases received from {p.dates.ibd} to {DATA_END}: the post-marketing cases the Signal Detection Lab screens (same IDs) and the HRP-301 serious adverse events. Coded with {DICTIONARY}. Listedness and 15-day Alert status are judged against the reference documents in Set-up.</p>
+        <p className="mb-3 text-xs text-muted-foreground">{ostreviaCases().length} fictional cases received from {p.dates.ibd} to {dataEnd()}: the post-marketing cases the Signal Detection Lab screens (same IDs) and the HRP-301 serious adverse events. Coded with {DICTIONARY}. The cases up to {FROZEN_END} are fixed (the missions use them); after that the database extends itself to the end of the last full month, one seeded quarter at a time, so the same date always gives the same cases. Listedness and 15-day Alert status are judged against the reference documents in Set-up.</p>
         <div className="flex flex-wrap items-end gap-3">
           <L label="Received from"><input type="date" className={field} value={from} onChange={(e) => setFrom(e.target.value)} /></L>
           <L label="to"><input type="date" className={field} value={to} onChange={(e) => setTo(e.target.value)} /></L>
