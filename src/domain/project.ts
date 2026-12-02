@@ -6,7 +6,7 @@ export type Region = 'US' | 'EU' | 'IN'
 export type RefKind = 'CCDS' | 'RSI' | 'SmPC' | 'US label' | 'India insert'
 export type GapOption = 'overlap' | 'one-time PADER' | 'extend'
 
-export interface RefDoc { id: string; kind: RefKind; version: string; effective: Partial<Record<Region | 'ALL', string>>; note: string }
+export interface RefDoc { id: string; kind: RefKind; version: string; effective: Partial<Record<Region | 'ALL', string>>; note: string; /** Listed (expected) preferred terms, SMD 1.1. */ terms?: string[] }
 export interface Waiver { granted: string; firstDlp: string; months: number; gap: GapOption }
 export interface Override { removed?: boolean; dlp?: string; due?: string; submittedOn?: string | null; notSubmitted?: boolean; refVersion?: string }
 
@@ -24,19 +24,25 @@ export interface Project {
   overrides: Record<string, Override>
 }
 
+const C1 = ['Upper respiratory tract infection', 'Head pain', 'Nausea', 'Acne', 'Herpes zoster', 'Liver enzymes raised', 'Neutropenia']
+const C2 = [...C1, 'Pneumonia', 'Cellulitis', 'Anaemia']
+const C3 = [...C2, 'Pulmonary embolism']
+
 export const OSTREVIA_REFS: RefDoc[] = [
-  { id: 'ccds-1', kind: 'CCDS', version: '1.0', effective: { ALL: '2023-03-14' }, note: 'At first approval.' },
-  { id: 'ccds-2', kind: 'CCDS', version: '2.0', effective: { ALL: '2025-11-20' }, note: 'As in the Labelling Workbench drift portfolio.' },
-  { id: 'ccds-3', kind: 'CCDS', version: '3.0', effective: { ALL: '2026-08-03' }, note: 'Thrombosis added to the core safety information.' },
-  { id: 'ccds-4', kind: 'CCDS', version: '4.0', effective: { ALL: '2026-09-15' }, note: 'Hepatitis B reactivation added.' },
+  { id: 'ccds-1', kind: 'CCDS', version: '1.0', effective: { ALL: '2023-03-14' }, note: 'At first approval.', terms: C1 },
+  { id: 'ccds-2', kind: 'CCDS', version: '2.0', effective: { ALL: '2025-11-20' }, note: 'As in the Labelling Workbench drift portfolio.', terms: C2 },
+  { id: 'ccds-3', kind: 'CCDS', version: '3.0', effective: { ALL: '2026-08-03' }, note: 'Thrombosis added to the core safety information.', terms: C3 },
+  { id: 'ccds-4', kind: 'CCDS', version: '4.0', effective: { ALL: '2026-09-15' }, note: 'Hepatitis B reactivation added.', terms: C3 },
   { id: 'rsi-1', kind: 'RSI', version: 'IB edition 1', effective: { US: '2018-05-04', EU: '2018-07-02', IN: '2019-01-15' }, note: 'First Investigator\'s Brochure (app-made dates).' },
   { id: 'rsi-2', kind: 'RSI', version: 'IB edition 2', effective: { US: '2024-11-20', EU: '2025-01-28', IN: '2025-02-14' }, note: 'Protocol Builder.' },
   { id: 'rsi-3', kind: 'RSI', version: 'IB edition 3', effective: { US: '2025-11-15', EU: '2026-01-20', IN: '2026-02-10' }, note: 'Protocol Builder.' },
   { id: 'rsi-4', kind: 'RSI', version: 'IB edition 4', effective: { US: '2026-10-15', EU: '2026-12-14', IN: '2027-01-11' }, note: 'Released 15 October 2026 (Protocol Builder); EU and India dates planned (app-made).' },
   { id: 'smpc-1', kind: 'SmPC', version: '1.0', effective: { EU: '2023-06-20' }, note: 'EU approval.' },
   { id: 'smpc-3', kind: 'SmPC', version: '3.0', effective: { EU: '2026-07-01' }, note: 'Protocol Builder (IB module).' },
-  { id: 'uspi-1', kind: 'US label', version: 'March 2023', effective: { US: '2023-03-14' }, note: 'Prescribing information at approval.' },
-  { id: 'inpi-1', kind: 'India insert', version: '1.0', effective: { IN: '2024-01-18' }, note: 'Package insert at India approval (app-made).' },
+  { id: 'uspi-1', kind: 'US label', version: 'March 2023', effective: { US: '2023-03-14' }, note: 'Prescribing information at approval.', terms: C1 },
+  { id: 'uspi-2', kind: 'US label', version: 'February 2026', effective: { US: '2026-02-12' }, note: 'Revised to CCDS 2.0: pneumonia, cellulitis and anaemia added (app-made).', terms: C2 },
+  { id: 'inpi-1', kind: 'India insert', version: '1.0', effective: { IN: '2024-01-18' }, note: 'Package insert at India approval (app-made).', terms: C1 },
+  { id: 'inpi-2', kind: 'India insert', version: '2.0', effective: { IN: '2026-04-15' }, note: 'Revised to CCDS 2.0 (app-made).', terms: C2 },
 ]
 
 export function ostrevia(who: { userId: string; classId: string | null }): Project {

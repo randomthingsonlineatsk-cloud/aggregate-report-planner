@@ -29,15 +29,30 @@ Ostrevia is the worked example: approved in the US on 14 March 2023 (the IBD), i
 20 June 2023 and in India on 18 January 2024 (fictional), with CCDS versions from the Labelling
 Workbench and IB editions from the Protocol Builder.
 
+## Phase 2: data and the US and India reports (live)
+
+- **Safety data**: Ostrevia's 801 fictional cases (the post-marketing cases the Signal Detection
+  Lab screens, with the same IDs, and the HRP-301 serious adverse events), with listedness and
+  15-day Alert status judged against the reference documents; interval and cumulative tabulations
+  by SOC and PT; special situations; and an exposure calculator (units × strength ÷ DDD) on
+  fictional quarterly sales.
+- **Reports**: PADER (narrative summary and analysis, 15-day Alert analysis, history of actions,
+  index line listing) and India PSUR (the twelve Fifth Schedule headings), with live fields, frozen
+  table snapshots that keep their query, and export to Word and print/PDF.
+- **Rules**: NUM-01 to NUM-07 and CON-01 and CON-02 (cumulative arithmetic, exposure, totals, fatal
+  cases, summary numbers, patient-years from the DDD, the PADER index, required sections, dictionary).
+- **Learn**: lesson 2, "Tabulations, exposure, the PADER and the India PSUR".
+- **Missions P1 and P2**: write the last quarterly PADER; fix an India PSUR with eight errors.
+
 ## Sources
 
 ICH E2C(R2) and E2F; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;
-21 CFR 314.80, 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
+21 CFR 314.80 (including (c)(2)(ii) on PADER content), 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
 536/2014 Article 43; NDCT Rules 2019, Fifth Schedule and Third Schedule.
 
 ## Coming next
 
-Phase 2: the seeded safety database, tabulations, exposure, PADER and India PSUR. Phase 3: PBRER
+Phase 3: PBRER
 with signals from the Signal Detection Lab. Phase 4: DSUR. Phase 5: review, sign-off and hand-offs.
 
 ## Develop

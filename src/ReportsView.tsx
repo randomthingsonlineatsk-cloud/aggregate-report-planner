@@ -1,0 +1,123 @@
+import { useMemo, useState } from 'react'
+import { TYPE_LABEL, type Report } from './domain/calendar'
+import type { Project } from './domain/project'
+import { buildDraft, checkDraft, documentHtml, FACTS, fillFacts, NUM_RULES, rebuild, SECTIONS, sectionHtml, type Draft } from './domain/reports'
+import { DATA_END } from './domain/safety'
+import { download } from './domain/store'
+import { btn, btnPrimary, field, panel } from './ui'
+import { cn } from './lib/utils'
+
+type Who = { userId: string; classId: string | null }
+
+export function ReportsView({ p, expected, drafts, setDrafts, who }: { p: Project; expected: Report[]; drafts: Record<string, Draft>; setDrafts: (f: (d: Record<string, Draft>) => Record<string, Draft>) => void; who: Who }) {
+  const list = expected.filter((r) => r.type === 'PADER' || r.type === 'PADER-1x' || r.type === 'IN-PSUR').sort((a, b) => b.dlp.localeCompare(a.dlp))
+  const [open, setOpen] = useState<string | null>(null)
+  const d = open ? drafts[open] : null
+  if (d) return <DraftEditor d={d} p={p} set={(f) => setDrafts((x) => ({ ...x, [d.calId]: f(x[d.calId]) }))} close={() => setOpen(null)} remove={() => { if (confirm('Delete this draft?')) { setDrafts((x) => { const y = { ...x }; delete y[d.calId]; return y }); setOpen(null) } }} />
+  return (
+    <section className={panel}>
+      <h2 className="mb-1 font-semibold">Reports: PADER and India PSUR</h2>
+      <p className="mb-3 text-xs text-muted-foreground">From the calendar. The database runs to {DATA_END}, so reports with a later data lock point cannot be written yet. The PBRER and DSUR builders come in the next phases.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">Interval</th><th className="pr-2">Due</th><th className="pr-2">Draft</th><th /></tr></thead>
+          <tbody>{list.map((r) => {
+            const dr = drafts[r.id]
+            return (
+              <tr key={r.id} className="border-t border-border">
+                <td className="py-1 pr-2">{TYPE_LABEL[r.type]}</td><td className="pr-2 whitespace-nowrap">{r.start} to {r.dlp}</td><td className="pr-2">{r.due}</td>
+                <td className="pr-2 text-xs">{dr ? `${dr.status}, ${checkDraft(dr, p).filter((f) => f.severity === 'high').length} high findings` : '—'}</td>
+                <td>{r.dlp > DATA_END ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(r.id)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [r.id]: buildDraft(r, p, who) })); setOpen(r.id) }}>Start</button>}</td>
+              </tr>
+            )
+          })}</tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+export function DraftEditor({ d, p, set, close, remove, hideFill }: { d: Draft; p: Project; set: (f: (d: Draft) => Draft) => void; close?: () => void; remove?: () => void; hideFill?: boolean }) {
+  const findings = useMemo(() => checkDraft(d, p), [d, p])
+  const [editTables, setEditTables] = useState(false)
+  const [preview, setPreview] = useState<Record<string, boolean>>({})
+  const fieldKeys = ['product', 'holder', 'start', 'dlp', 'dictionary', ...FACTS[d.type].map((f) => f.key), ...(d.type === 'IN-PSUR' ? ['usApproval', 'euApproval', 'indiaApproval', 'insertVersion'] : [])]
+  const tablesFor = d.type === 'PADER' ? ['tabulation', 'alerts', 'index'] : ['tabulation', 'exposure', 'listing']
+  const print = () => { const w = window.open('', '_blank'); if (!w) return; w.document.write(documentHtml(d, p)); w.document.close(); w.focus(); setTimeout(() => w.print(), 300) }
+  const locked = d.status === 'final'
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <section className={cn(panel, 'flex flex-col gap-3')}>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div><h2 className="font-semibold">{d.title}</h2><p className="text-xs text-muted-foreground">{d.status === 'final' ? 'Final: unlock to edit.' : 'Draft.'} Live fields: {fieldKeys.map((k) => `{{${k}}}`).join(' ')}; tables: {tablesFor.map((k) => `{{table:${k}}}`).join(' ')} (on a line of their own).</p></div>
+            <div className="flex flex-wrap gap-2">
+              {close && <button className={btn} onClick={close}>Back to the list</button>}
+              <button className={btn} onClick={() => download(`${d.title.replace(/[^A-Za-z0-9]+/g, '-')}.doc`, documentHtml(d, p), 'application/msword')}>Word</button>
+              <button className={btn} onClick={print}>Print or PDF</button>
+              <button className={btn} onClick={() => set((x) => ({ ...x, status: x.status === 'final' ? 'draft' : 'final' }))} disabled={!locked && findings.some((f) => f.severity === 'high')} title={!locked && findings.some((f) => f.severity === 'high') ? 'Clear the high findings first' : ''}>{locked ? 'Unlock' : 'Mark final'}</button>
+              {remove && <button className={btn} onClick={remove}>Delete</button>}
+            </div>
+          </div>
+          <fieldset disabled={locked} className="flex flex-col gap-3">
+            <div>
+              <div className="mb-1 flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold">Key figures</h3>{!hideFill && <button className={btn} onClick={() => set((x) => fillFacts(x, p))}>Fill from the data</button>}</div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {FACTS[d.type].map((f) => <label key={f.key} className="flex flex-col gap-1 text-xs">{f.label} <span className="font-mono text-[10px] text-muted-foreground">{`{{${f.key}}}`}</span><input type="number" className={field} value={d.facts[f.key] ?? ''} onChange={(e) => set((x) => ({ ...x, facts: { ...x.facts, [f.key]: e.target.value === '' ? null : Number(e.target.value) } }))} /></label>)}
+              </div>
+            </div>
+            <label className="flex max-w-xs flex-col gap-1 text-xs">Dictionary stated in the report<input className={field} value={d.dictionary} onChange={(e) => set((x) => ({ ...x, dictionary: e.target.value }))} /></label>
+          </fieldset>
+        </section>
+        {SECTIONS[d.type].map((s) => {
+          const fs = findings.filter((f) => f.section === s.id)
+          return (
+            <section key={s.id} className={cn(panel, 'flex flex-col gap-2', fs.some((f) => f.severity === 'high') && 'border-lab-red')}>
+              <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{s.title}</h3><button className="text-xs underline" onClick={() => setPreview((x) => ({ ...x, [s.id]: !x[s.id] }))}>{preview[s.id] ? 'Edit' : 'Preview'}</button></div>
+              {preview[s.id] || locked
+                ? <div className="report text-sm" dangerouslySetInnerHTML={{ __html: sectionHtml(d, p, d.sections[s.id] ?? '') }} />
+                : <textarea className={cn(field, 'min-h-28 font-mono text-xs')} value={d.sections[s.id] ?? ''} onChange={(e) => set((x) => ({ ...x, sections: { ...x.sections, [s.id]: e.target.value } }))} />}
+              {fs.map((f, i) => <p key={i} className="rounded bg-lab-red-soft px-2 py-1 text-xs"><b>{f.rule}</b> {f.message}</p>)}
+            </section>
+          )
+        })}
+        <section className={cn(panel, 'flex flex-col gap-2')}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Table snapshots</h3>
+            <div className="flex gap-2"><button className={btn} disabled={locked} onClick={() => set((x) => rebuild(x, p))}>Rebuild from the data</button><button className={btn} disabled={locked} onClick={() => setEditTables((v) => !v)}>{editTables ? 'Done editing' : 'Edit the snapshots'}</button></div>
+          </div>
+          <p className="text-xs text-muted-foreground">Tables are frozen when the report is built, with their query, so the report keeps the numbers it was written from. The checks re-run each query.</p>
+          {editTables && !locked && <SnapshotEditor d={d} set={set} />}
+        </section>
+      </div>
+      <aside className="flex min-w-0 flex-col gap-4">
+        <section className={cn(panel, 'lg:sticky lg:top-4')}>
+          <h3 className="mb-2 text-sm font-semibold">Checks ({findings.length})</h3>
+          {findings.length ? <ul className="flex flex-col gap-1 text-xs">{findings.map((f, i) => <li key={i} className={cn('rounded px-2 py-1', f.severity === 'high' ? 'bg-lab-red-soft' : 'bg-lab-amber-soft')}><b>{f.rule}</b>{f.section ? ` (${SECTIONS[d.type].find((s) => s.id === f.section)?.title.split('. ')[0]})` : f.source ? ` (${f.source})` : ''} {f.message}</li>)}</ul> : <p className="text-sm text-muted-foreground">No problems found.</p>}
+          <details className="mt-3 text-xs text-muted-foreground"><summary className="cursor-pointer">The rules</summary><ul className="mt-1 flex flex-col gap-1">{NUM_RULES.map((x) => <li key={x.id}><b>{x.id}</b> ({x.severity}) {x.text}. <i>{x.source}</i></li>)}</ul></details>
+        </section>
+      </aside>
+    </div>
+  )
+}
+
+function SnapshotEditor({ d, set }: { d: Draft; set: (f: (d: Draft) => Draft) => void }) {
+  const cell = (i: number, k: 'intS' | 'intN' | 'cumS' | 'cumN', v: number) => set((x) => ({ ...x, tab: { ...x.tab, rows: x.tab.rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)) } }))
+  const tot = (k: 'intS' | 'intN' | 'cumS' | 'cumN', v: number) => set((x) => ({ ...x, tab: { ...x.tab, total: { ...x.tab.total, [k]: v } } }))
+  const n = (v: number, f: (n: number) => void) => <input type="number" className={cn(field, 'w-16 px-1 py-0.5 text-xs')} value={v} onChange={(e) => f(Number(e.target.value))} />
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="overflow-x-auto">
+        <table className="text-xs"><thead className="text-left text-muted-foreground"><tr><th className="pr-2">PT</th><th className="pr-2">Int. serious</th><th className="pr-2">Int. non-serious</th><th className="pr-2">Cum. serious</th><th>Cum. non-serious</th></tr></thead>
+          <tbody>{d.tab.rows.map((r, i) => <tr key={r.pt}><td className="pr-2">{r.pt}</td><td className="pr-2">{n(r.intS, (v) => cell(i, 'intS', v))}</td><td className="pr-2">{n(r.intN, (v) => cell(i, 'intN', v))}</td><td className="pr-2">{n(r.cumS, (v) => cell(i, 'cumS', v))}</td><td>{n(r.cumN, (v) => cell(i, 'cumN', v))}</td></tr>)}
+            <tr className="font-semibold"><td className="pr-2">Total</td><td className="pr-2">{n(d.tab.total.intS, (v) => tot('intS', v))}</td><td className="pr-2">{n(d.tab.total.intN, (v) => tot('intN', v))}</td><td className="pr-2">{n(d.tab.total.cumS, (v) => tot('cumS', v))}</td><td>{n(d.tab.total.cumN, (v) => tot('cumN', v))}</td></tr></tbody></table>
+      </div>
+      <div className="flex flex-wrap items-end gap-3 text-xs">
+        <label className="flex flex-col gap-1">Exposure: DDD (mg){n(d.exposure.ddd, (v) => set((x) => ({ ...x, exposure: { ...x.exposure, ddd: v } })))}</label>
+        <label className="flex flex-col gap-1">Patient-years stated{n(d.exposure.patientYears, (v) => set((x) => ({ ...x, exposure: { ...x.exposure, patientYears: v } })))}</label>
+        <button className={btn} onClick={() => set((x) => { const e = x.exposure; const pd = e.lines.reduce((s, l) => s + (l.units * l.strengthMg) / e.ddd, 0); return { ...x, exposure: { ...e, patientDays: Math.round(pd), patientYears: Math.round(pd / 365.25) } } })}>Recalculate patient-years</button>
+      </div>
+      {d.type === 'PADER' && <label className="flex flex-col gap-1 text-xs">Index case IDs (one per line)<textarea className={cn(field, 'min-h-24 font-mono text-xs')} value={d.index.join('\n')} onChange={(e) => set((x) => ({ ...x, index: e.target.value.split(/\s+/).filter(Boolean) }))} /></label>}
+    </div>
+  )
+}

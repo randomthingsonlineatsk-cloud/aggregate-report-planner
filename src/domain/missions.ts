@@ -3,6 +3,7 @@
 import { addDays, monthsOf } from './dates'
 import { dueDays, generate, REGION_OF, TYPE_LABEL, type ReportType } from './calendar'
 import { ostrevia, type Project } from './project'
+import { buildDraft, checkDraft, fillFacts, SECTIONS, sectionText, sourceFacts, type Draft } from './reports'
 
 export interface Row { id: string; type: ReportType; dlp: string; due: string }
 export interface Check { label: string; ok: boolean; points: number }
@@ -74,4 +75,91 @@ export function gradeM1(rows: Row[]): Result {
   score = Math.max(0, score - rows.filter((m) => !key.some((r) => r.type === m.type && r.dlp === m.dlp)).length)
   const percent = Math.round((100 * score) / max)
   return { score, max, percent, passed: percent >= M1.pass, checks, hints: hints(rows) }
+}
+
+// ---- Phase 2 missions -------------------------------------------------------------------------
+
+export const P1 = {
+  id: 'P1', title: 'Write the Ostrevia PADER for the last quarter (14 December 2025 to 13 March 2026)', pass: 80,
+  brief: [
+    'The twelfth quarterly PADER is the last before the waiver takes over. Open it from the Reports tab.',
+    'Fill the key figures from the data, then write the analysis in sections 1 and 2 in your own words.',
+    'Section 3 is empty: record the actions taken since the last report. The US labeling changed during the quarter (see Set-up, Reference documents).',
+    'Clear every high finding before you check.',
+  ],
+  dlp: '2026-03-13',
+}
+export const P2 = {
+  id: 'P2', title: 'Fix the India PSUR for July 2025 to January 2026', pass: 80,
+  brief: [
+    'A colleague drafted the last 6-monthly India PSUR (18 July 2025 to 17 January 2026). It has eight errors of different kinds.',
+    'Load the draft, read the checks, and fix each error at its source: a key figure, a sentence, a table cell, the exposure assumptions, a section, or the dictionary.',
+    'Rebuilding a table from the data is a fair fix; deleting a sentence that carries a wrong number is not enough if the section then says nothing.',
+  ],
+  dlp: '2026-01-17',
+}
+
+export const calFor = (p: Project, type: 'PADER' | 'IN-PSUR', dlp: string) => generate(p).find((r) => r.type === type && r.dlp === dlp)!
+
+export function gradeP1(d: Draft | undefined, p: Project): Result {
+  const checks: Check[] = []
+  const f = d ? checkDraft(d, p) : []
+  const src = sourceFacts('PADER', '2025-12-14', P1.dlp, p)
+  checks.push({ label: 'The PADER for the quarter ending 13 March 2026 is started', ok: !!d, points: 1 })
+  for (const k of Object.keys(src)) checks.push({ label: `Key figure "${k}" matches the data`, ok: !!d && d.facts[k] === src[k], points: 1 })
+  checks.push({ label: 'Every section is written (CON-01)', ok: !!d && !f.some((x) => x.rule === 'CON-01'), points: 2 })
+  checks.push({ label: 'No number findings (NUM rules)', ok: !!d && !f.some((x) => x.rule.startsWith('NUM')), points: 2 })
+  const words = (t: string) => t.replace(/\{\{[^}]+\}\}/g, '').replace(/\[[^\]]*\]/g, '').split(/\s+/).filter((w) => /[a-z]/i.test(w)).length
+  const own = d ? words(d.sections.narrative ?? '') - words(SECTIONS.PADER[0].template) : 0
+  checks.push({ label: 'Section 1 holds your own analysis (at least 60 words besides the template)', ok: own >= 60, points: 1 })
+  checks.push({ label: 'Section 3 records the US labeling revision of February 2026', ok: !!d && /label/i.test(sectionText(d, p, 'actions')) && /(February 2026|2026-02-12|12 February)/i.test(sectionText(d, p, 'actions')), points: 2 })
+  return total(checks, P1.pass)
+}
+
+/** The colleague's draft: correct tables and figures, then eight planted errors. */
+export function p2Draft(p: Project, who: { userId: string; classId: string | null }): Draft {
+  let d = fillFacts(buildDraft(calFor(p, 'IN-PSUR', P2.dlp), p, who), p)
+  d = { ...d, id: 'mission-P2', title: `${d.title} (draft for mission P2)` }
+  const src = sourceFacts('IN-PSUR', d.start, d.dlp, p)
+  const wrongPy = Math.round(src.patientYears * 1.18)
+  d.sections = {
+    ...d.sections,
+    actions: 'No regulatory action was taken for safety reasons in any country during the period.',
+    rsi: '',
+    studies: 'HRP-301 (VERDANT-1) and HRP-302 (VERDANT-2) continued in chronic hand eczema; no new safety finding arose from them in the period.',
+    other: 'No late-breaking information.',
+    evaluation: `The reports received in the period are in line with the known profile. With about ${wrongPy.toLocaleString('en-GB')} patient-years of exposure, the reporting rate is stable. Upper respiratory tract infection, acne and herpes zoster remain the most reported reactions, all listed in the package insert.`,
+    conclusion: 'The benefit-risk balance of Ostrevia remains favourable, based on 4,812 reports reviewed. No change to the package insert is proposed.',
+  }
+  d.facts = { ...d.facts, fatalInterval: (src.fatalInterval ?? 0) + 1 }
+  d.dictionary = 'SMD 1.0'
+  const rows = d.tab.rows.map((r) => ({ ...r }))
+  const i = rows.findIndex((r) => r.cumS > r.intS && r.intS > 0)
+  rows[i] = { ...rows[i], cumS: rows[i].cumS + 2 }
+  d.tab = { ...d.tab, rows, total: { ...d.tab.total, cumS: d.tab.total.cumS + 2, intN: d.tab.total.intN + 3 } }
+  d.exposure = { ...d.exposure, ddd: 10 }
+  return d
+}
+
+export const P2_ERRORS: { label: string; fixed: (f: ReturnType<typeof checkDraft>, d: Draft) => boolean }[] = [
+  { label: 'Fatal cases match the data and the listing (NUM-04)', fixed: (f) => !f.some((x) => x.rule === 'NUM-04') },
+  { label: 'The exposure cited in the evaluation matches the source (NUM-02)', fixed: (f) => !f.some((x) => x.rule === 'NUM-02') },
+  { label: 'Patient-years follow from units, strength and the DDD (NUM-06)', fixed: (f) => !f.some((x) => x.rule === 'NUM-06') },
+  { label: 'Cumulative = previous cumulative + interval (NUM-01)', fixed: (f) => !f.some((x) => x.rule === 'NUM-01') },
+  { label: 'Tabulation totals add up (NUM-03)', fixed: (f) => !f.some((x) => x.rule === 'NUM-03') },
+  { label: 'Every required section is written (CON-01)', fixed: (f) => !f.some((x) => x.rule === 'CON-01') },
+  { label: 'The dictionary stated is the one used (CON-02)', fixed: (f) => !f.some((x) => x.rule === 'CON-02') },
+  { label: 'Every number in the conclusion is supported (NUM-05)', fixed: (f) => !f.some((x) => x.rule === 'NUM-05') },
+]
+
+export function gradeP2(d: Draft | undefined, p: Project): Result {
+  const f = d ? checkDraft(d, p) : []
+  const checks = P2_ERRORS.map((e) => ({ label: e.label, ok: !!d && e.fixed(f, d), points: 1 }))
+  return total(checks, P2.pass)
+}
+
+function total(checks: Check[], pass: number): Result {
+  const max = checks.reduce((s, c) => s + c.points, 0), score = checks.reduce((s, c) => s + (c.ok ? c.points : 0), 0)
+  const percent = max ? Math.round((100 * score) / max) : 0
+  return { score, max, percent, passed: percent >= pass, checks, hints: [] }
 }

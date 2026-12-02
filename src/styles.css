@@ -200,3 +200,12 @@ body vite-error-overlay {
 
 /* Keyboard focus is always visible. */
 :focus-visible { outline: 2px solid hsl(var(--lab-fda)); outline-offset: 2px; }
+
+/* Report tables and previews built as HTML. */
+.report table { border-collapse: collapse; width: 100%; font-size: 0.75rem; margin: 0.4rem 0; }
+.report th, .report td { border: 1px solid hsl(var(--lab-line)); padding: 0.15rem 0.35rem; text-align: left; vertical-align: top; }
+.report caption { text-align: left; font-weight: 600; padding: 0.2rem 0; }
+.report .soc td { font-weight: 600; background: hsl(var(--lab-panel-strong)); }
+.report .total td { font-weight: 600; }
+.report .cap { font-size: 0.7rem; color: hsl(var(--lab-text-muted)); }
+.report p { margin: 0.4rem 0; }

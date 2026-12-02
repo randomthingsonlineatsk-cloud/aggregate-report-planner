@@ -1,6 +1,6 @@
 // Lesson 1 and its quiz. Regulation and guideline names are real; products and dates are fictional.
 export interface Lesson { id: string; title: string; minutes: number; sections: { heading: string; paras: string[] }[] }
-export interface Question { id: string; q: string; options: string[]; answer: number; why: string }
+export interface Question { id: string; lesson?: string; q: string; options: string[]; answer: number; why: string }
 
 export const LESSONS: Lesson[] = [{
   id: 'L1', title: 'Which report, when', minutes: 12,
@@ -26,6 +26,23 @@ export const LESSONS: Lesson[] = [{
       'A PBRER judges listedness against the core safety information of the CCDS in force at the start of the interval (E2C(R2) section 4), even if a newer CCDS is in force when the report is written; changes during the interval are described in their own section. A DSUR judges expectedness against the reference safety information in effect at the start of the period, region by region (E2F; for EU trials, the CTCG Q&A).',
     ] },
   ],
+}, {
+  id: 'L2', title: 'Tabulations, exposure, the PADER and the India PSUR', minutes: 12,
+  sections: [
+    { heading: 'Tabulations', paras: [
+      'Aggregate reports count events by system organ class (SOC) and preferred term (PT), for the interval and cumulatively since the birth date, split into serious and non-serious. ICH E2C(R2) asks for cumulative and interval summary tabulations of post-marketing reactions from spontaneous, solicited and literature sources (section 6.3) and a cumulative tabulation of serious adverse events from trials (6.2). Duplicates are removed first, and the dictionary version is stated.',
+      'Two arithmetic facts catch most errors: the PTs of a SOC add up to the SOC, and the SOCs add up to the total; and this report\'s cumulative equals the last report\'s cumulative plus this interval. A table that is frozen with its query (interval, filters, dictionary) can be re-run and checked.',
+    ] },
+    { heading: 'Exposure', paras: [
+      'Post-marketing exposure is estimated from sales: units sold × strength ÷ defined daily dose gives patient-days, and patient-days ÷ 365.25 gives patient-years. The DDD and the treatment assumptions are stated in the report, because a different DDD gives a different answer from the same sales. Trial exposure comes from the study data: subjects and person-time by arm.',
+    ] },
+    { heading: 'The PADER', paras: [
+      'Under 21 CFR 314.80(c)(2)(ii) a PADER holds a narrative summary and analysis of the information in the report, an analysis of the 15-day Alert reports submitted during the interval, a history of actions taken since the last report because of adverse drug experiences (labeling changes, studies started), and an index line listing of the individual case safety reports that were not expedited, which are submitted with it. Foreign non-serious reports do not have to be submitted.',
+    ] },
+    { heading: 'The India PSUR', paras: [
+      'The Fifth Schedule of the NDCT Rules, 2019 fixes the headings: title page; introduction; worldwide marketing authorisation status; actions taken for safety reasons; changes to the reference safety information; estimated patient exposure; individual case histories; studies; other information; overall safety evaluation; conclusion; and an appendix with the prescribing information. Every heading is written, even if only to say that nothing happened.',
+    ] },
+  ],
 }]
 
 export const QUESTIONS: Question[] = [
@@ -41,4 +58,9 @@ export const QUESTIONS: Question[] = [
   { id: 'q10', q: 'What replaces the US IND annual report for a sponsor that writes a DSUR?', options: ['The DSUR, which FDA accepts in its place', 'Nothing: both are always needed', 'The PBRER', 'The EU annual safety report'], answer: 0, why: 'FDA accepts the DSUR to meet 21 CFR 312.33.' },
   { id: 'q11', q: 'Where does an EU annual safety report for a clinical trial go?', options: ['CTIS, in DSUR format', 'The PSUR Repository', 'EudraVigilance as an ICSR', 'Each national authority by email'], answer: 0, why: 'Regulation (EU) 536/2014, Article 43.' },
   { id: 'q12', q: 'Which reference document judges expectedness in a DSUR?', options: ['The RSI in effect at the start of the period, per region', 'The CCDS in force at the DLP', 'The latest IB edition', 'The SmPC only'], answer: 0, why: 'ICH E2F: the RSI in effect at the start of the reporting period.' },
+  { id: 'q13', lesson: 'L2', q: '40,000 tablets of 25 mg were sold; the DDD is 15 mg. How many patient-years is that, roughly?', options: ['183', '110', '2,740', '66,667'], answer: 0, why: '40,000 × 25 ÷ 15 = 66,667 patient-days; ÷ 365.25 ≈ 183 patient-years.' },
+  { id: 'q14', lesson: 'L2', q: 'The last report\'s cumulative count for a PT was 8 serious; this interval adds 2. The new table says 12. What is wrong?', options: ['Cumulative should be 10', 'Nothing', 'The interval should be 4', 'Cumulative counts are not checked'], answer: 0, why: 'Previous cumulative plus interval must equal the new cumulative.' },
+  { id: 'q15', lesson: 'L2', q: 'Which reports go in the PADER index line listing?', options: ['The individual case safety reports not submitted as 15-day Alert reports', 'Only the 15-day Alert reports', 'Every foreign report', 'Only fatal cases'], answer: 0, why: '314.80(c)(2)(ii): the index lists the non-expedited ICSRs submitted with the PADER.' },
+  { id: 'q16', lesson: 'L2', q: 'An India PSUR heading had nothing to report this period. What goes there?', options: ['A sentence saying so', 'Nothing: leave it out', 'The previous report\'s text', 'The heading is merged with the next'], answer: 0, why: 'The Fifth Schedule fixes the headings; each one is present, even if it says nothing happened.' },
+  { id: 'q17', lesson: 'L2', q: 'Why is a tabulation stored with its query?', options: ['So the numbers can be re-run and checked', 'To make the file smaller', 'Because MedDRA requires it', 'It is not needed'], answer: 0, why: 'Interval, filters and dictionary version let anyone reproduce the table.' },
 ]

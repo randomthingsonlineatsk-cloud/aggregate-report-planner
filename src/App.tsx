@@ -8,13 +8,13 @@ import { gradeM1, M1, type Row } from './domain/missions'
 import { ostrevia, type GapOption, type Override, type Project, type RefDoc, type RefKind, type Region } from './domain/project'
 import { download, emptyState, exportFile, load, parseFile, save, who, type State } from './domain/store'
 import { cn } from './lib/utils'
+import { btn, btnPrimary, field, L, panel } from './ui'
+import { DataView } from './DataView'
+import { ReportsView } from './ReportsView'
+import { MissionsP2 } from './MissionsP2'
 
-type Tab = 'setup' | 'eurd' | 'calendar' | 'learn' | 'missions'
-const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['learn', 'Learn'], ['missions', 'Missions']]
-const btn = 'inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-3 py-1.5 text-sm hover:bg-accent disabled:opacity-50'
-const btnPrimary = 'inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50'
-const panel = 'min-w-0 rounded-xl border border-border bg-card p-4'
-const field = 'rounded-md border border-input bg-background px-2 py-1 text-sm'
+type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'missions'
+const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions']]
 const REGION_NAME: Record<Region, string> = { US: 'United States', EU: 'European Union', IN: 'India' }
 const REGION_COLOR: Record<Region, string> = { US: 'fill-lab-fda', EU: 'fill-lab-ema', IN: 'fill-lab-cdsco' }
 const REGION_TEXT: Record<Region, string> = { US: 'text-lab-fda', EU: 'text-lab-ema', IN: 'text-lab-cdsco' }
@@ -64,8 +64,13 @@ export default function App() {
         {tab === 'setup' && <Setup p={p} setP={setP} reset={() => setP(() => ostrevia(me))} />}
         {tab === 'eurd' && <EurdList p={p} setP={setP} />}
         {tab === 'calendar' && <Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} />}
+        {tab === 'data' && <DataView p={p} />}
+        {tab === 'reports' && <ReportsView p={p} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
         {tab === 'learn' && <Learn quiz={state.quiz} setAnswer={(q, a) => setState((s) => ({ ...s, quiz: { ...s.quiz, [q]: a } }))} />}
-        {tab === 'missions' && <Missions rows={state.m1} setRows={(f) => setState((s) => ({ ...s, m1: f(s.m1) }))} passed={state.missionsPassed} pass={(id) => setState((s) => ({ ...s, missionsPassed: [...new Set([...s.missionsPassed, id])] }))} />}
+        {tab === 'missions' && <div className="flex flex-col gap-4">
+          <Missions rows={state.m1} setRows={(f) => setState((s) => ({ ...s, m1: f(s.m1) }))} passed={state.missionsPassed} pass={(id) => setState((s) => ({ ...s, missionsPassed: [...new Set([...s.missionsPassed, id])] }))} />
+          <MissionsP2 p={p} state={state} setState={setState} who={me} goReports={() => setTab('reports')} />
+        </div>}
       </main>
       <footer className="border-t border-border pt-3 text-xs text-muted-foreground">
         Training only. Every product, company, list entry and date is fictional; regulation and guideline names are real. Not a validated system and not regulatory advice. Saved in this browser only (user {me.userId}{me.classId ? `, class ${me.classId}` : ''}). Apache-2.0.
@@ -77,9 +82,6 @@ export default function App() {
 
 // ---- set-up -----------------------------------------------------------------------------------
 
-function L({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
-  return <label className="flex min-w-0 flex-col gap-1 text-sm"><span>{label}</span>{children}{hint && <span className="text-xs text-muted-foreground">{hint}</span>}</label>
-}
 
 function Setup({ p, setP, reset }: { p: Project; setP: (f: (p: Project) => Project) => void; reset: () => void }) {
   const set = <K extends keyof Project>(k: K, v: Partial<Project[K]>) => setP((x) => ({ ...x, [k]: { ...(x[k] as object), ...v } }))
@@ -347,15 +349,17 @@ function ReportEditor({ r, e, p, ov }: { r: Report; e: Report; p: Project; ov: (
 // ---- learn ------------------------------------------------------------------------------------
 
 function Learn({ quiz, setAnswer }: { quiz: Record<string, number>; setAnswer: (q: string, a: number) => void }) {
-  const L1 = LESSONS[0]
+  const [lid, setLid] = useState(LESSONS[0].id)
+  const L1 = LESSONS.find((l) => l.id === lid)!
   const right = QUESTIONS.filter((q) => quiz[q.id] === q.answer).length
   return (
     <article className={cn(panel, 'prose prose-invert prose-sm max-w-3xl')}>
+      <div className="not-prose mb-3 flex flex-wrap gap-2">{LESSONS.map((l) => <button key={l.id} className={cn(btn, l.id === lid && 'border-primary')} onClick={() => setLid(l.id)}>{l.title}</button>)}</div>
       <h2>{L1.title}</h2>
       <p className="text-xs">{L1.minutes} minutes · quiz {right} of {QUESTIONS.length} right</p>
       {L1.sections.map((s) => <section key={s.heading}><h3>{s.heading}</h3>{s.paras.map((x, i) => <p key={i}>{x}</p>)}</section>)}
       <h3>Check yourself</h3>
-      {QUESTIONS.map((q) => {
+      {QUESTIONS.filter((q) => (q.lesson ?? 'L1') === lid).map((q) => {
         const a = quiz[q.id]
         return (
           <div key={q.id} className="not-prose mb-4">
