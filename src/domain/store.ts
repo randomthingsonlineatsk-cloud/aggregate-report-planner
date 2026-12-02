@@ -1,0 +1,60 @@
+// Saved work lives in IndexedDB in this browser; nothing leaves the device unless the user exports
+// a file. Every saved object carries userId and classId.
+import { ostrevia, type Project } from './project'
+import type { Row } from './missions'
+
+export interface Who { userId: string; classId: string | null }
+export interface State { project: Project; m1: Row[]; quiz: Record<string, number>; missionsPassed: string[] }
+
+const DB = 'aggregate-report-planner', STORE = 'kv', KEY = 'state'
+
+export function who(): Who {
+  let userId = ''
+  try { userId = localStorage.getItem('arp-user') ?? '' } catch { /* private mode */ }
+  if (!userId) { userId = `u-${Math.random().toString(36).slice(2, 10)}`; try { localStorage.setItem('arp-user', userId) } catch { /* private mode */ } }
+  let classId: string | null = null
+  try { classId = new URLSearchParams(location.search).get('class') } catch { /* no location */ }
+  return { userId, classId }
+}
+
+export const emptyState = (w: Who): State => ({ project: ostrevia(w), m1: [], quiz: {}, missionsPassed: [] })
+
+function open(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) })
+}
+
+export async function load(w: Who): Promise<State> {
+  try {
+    const db = await open()
+    const v = await new Promise<State | undefined>((res, rej) => { const r = db.transaction(STORE).objectStore(STORE).get(KEY); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) })
+    return v?.project ? { ...emptyState(w), ...v } : emptyState(w)
+  } catch { return emptyState(w) }
+}
+
+export async function save(s: State): Promise<void> {
+  try {
+    const db = await open()
+    const v: State = { ...s, project: { ...s.project, savedUtc: new Date().toISOString() } }
+    await new Promise<void>((res, rej) => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(v, KEY); t.oncomplete = () => res(); t.onerror = () => rej(t.error) })
+  } catch { /* storage blocked: the session still works in memory */ }
+}
+
+export const exportFile = (s: State) => ({ format: 'aggregate-planner/export', schema: 1, exportedUtc: new Date().toISOString(), userId: s.project.userId, classId: s.project.classId, app: { name: 'Aggregate Report Planner', author: 'Khan Gulrez Shagufa Fazal Ahmed' }, notice: 'Training only. Fictional products, companies and dates.', ...s })
+
+export function parseFile(text: string, w: Who): State {
+  let j: Record<string, unknown>
+  try { j = JSON.parse(text) } catch { throw new Error('This file is not JSON.') }
+  const p = j.project as Project | undefined
+  if (j.format !== 'aggregate-planner/export' || !p || p.format !== 'aggregate-planner/project' || !p.dates || !Array.isArray(p.refs)) throw new Error('This is not an Aggregate Report Planner file.')
+  const base = emptyState(w)
+  return {
+    project: { ...base.project, ...p, overrides: p.overrides ?? {}, userId: p.userId ?? w.userId, classId: p.classId ?? w.classId },
+    m1: Array.isArray(j.m1) ? (j.m1 as Row[]) : [], quiz: (j.quiz as Record<string, number>) ?? {}, missionsPassed: Array.isArray(j.missionsPassed) ? (j.missionsPassed as string[]) : [],
+  }
+}
+
+export function download(name: string, text: string, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

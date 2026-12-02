@@ -1,0 +1,17 @@
+Aggregate Report Planner
+Copyright 2026 Khan Gulrez Shagufa Fazal Ahmed
+
+This product is licensed under the Apache License, Version 2.0.
+
+All products, companies, people, EURD list entries, procedure numbers, waivers and dates in this
+software are fictional and for training only. The EURD list in it is an invented list laid out in
+the columns of the list EMA publishes; it is not that list. Calendars made with the software are
+not regulatory commitments, the software is not a validated pharmacovigilance or submission
+system, and it is not regulatory advice. It is not affiliated with or endorsed by EMA, the
+European Commission, the FDA, CDSCO, ICH or any other authority. Regulation and guideline names
+are used for their factual meaning.
+
+This software bundles:
+- React and React DOM (MIT License), Copyright (c) Meta Platforms, Inc. and affiliates.
+- Tailwind CSS (MIT License), Copyright (c) Tailwind Labs, Inc.
+- clsx (MIT License), tailwind-merge (MIT License), class-variance-authority (Apache-2.0).

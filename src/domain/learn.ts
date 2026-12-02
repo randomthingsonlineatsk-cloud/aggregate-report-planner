@@ -1,0 +1,44 @@
+// Lesson 1 and its quiz. Regulation and guideline names are real; products and dates are fictional.
+export interface Lesson { id: string; title: string; minutes: number; sections: { heading: string; paras: string[] }[] }
+export interface Question { id: string; q: string; options: string[]; answer: number; why: string }
+
+export const LESSONS: Lesson[] = [{
+  id: 'L1', title: 'Which report, when', minutes: 12,
+  sections: [
+    { heading: 'Birth dates set the clock', paras: [
+      'Every periodic safety report covers an interval that ends on a data lock point (DLP), and the DLPs follow a birth date. The international birth date (IBD) is the date of the first marketing approval anywhere; the PBRER follows it (ICH E2C(R2)). The development international birth date (DIBD) is the date of the first authorisation of a clinical trial anywhere; the DSUR follows it (ICH E2F), although a sponsor may switch to the IBD once the product is authorised, so that the DSUR and PBRER lock together.',
+      'In this app an interval starts on the birth date and its DLP is the day before the anniversary, so intervals join with no gap. Companies also lock on the anniversary itself or on a month end; what matters is that the cycle follows the birth date and leaves no gap.',
+    ] },
+    { heading: 'The EU: the EURD list decides', paras: [
+      'In the EU the list of Union reference dates and frequency of submission of PSURs (the EURD list) fixes, for each active substance, the reference date, how often PSURs are due and the next DLP. It is legally binding (Directive 2001/83/EC, Article 107c), updated every month, and an amendment takes effect 6 months after the list that carries it is published. A PSUR in PBRER format is due 70 days after the DLP for an interval of up to 12 months and 90 days for a longer one, and goes to the PSUR Repository; one assessment (PSUSA) covers every product with the substance.',
+    ] },
+    { heading: 'The US: PADER, then the PBRER under a waiver', paras: [
+      'For a drug approved under an NDA, 21 CFR 314.80(c)(2) asks for a periodic adverse drug experience report (PADER) every quarter for 3 years from US approval, due 30 days after each quarter, then every year, due 60 days after the approval anniversary (21 CFR 600.80 sets the same for biologics: the PAER).',
+      'Under FDA\'s November 2016 guidance an applicant can ask for a waiver to submit the PBRER instead, naming its DLP and frequency. When the DLP moves there must be no gap in coverage: the last PADER can overlap the first PBRER, a one-time PADER can cover the gap, or the first PBRER can be extended back by up to 3 months.',
+    ] },
+    { heading: 'India', paras: [
+      'The New Drugs and Clinical Trials Rules, 2019 (Fifth Schedule) ask for a PSUR every 6 months for the first 2 years after approval and every year for the next 2 years, each within 30 calendar days of the end of its period. The Central Licensing Authority may extend the total duration. Trials need status reports at the periodicity the permission sets; the Rules give none, and India asks for no DSUR.',
+    ] },
+    { heading: 'Development reports', paras: [
+      'The DSUR is annual and due 60 days after its DLP (E2F). FDA accepts the DSUR in place of the IND annual report of 21 CFR 312.33, and in the EU the annual safety report under Regulation (EU) 536/2014, Article 43 is a DSUR submitted through CTIS.',
+    ] },
+    { heading: 'The reference document in force at the start', paras: [
+      'A PBRER judges listedness against the core safety information of the CCDS in force at the start of the interval (E2C(R2) section 4), even if a newer CCDS is in force when the report is written; changes during the interval are described in their own section. A DSUR judges expectedness against the reference safety information in effect at the start of the period, region by region (E2F; for EU trials, the CTCG Q&A).',
+    ] },
+  ],
+}]
+
+export const QUESTIONS: Question[] = [
+  { id: 'q1', q: 'A product is first approved in the US on 14 March 2023 and in the EU on 20 June 2023. What is its IBD?', options: ['14 March 2023', '20 June 2023', 'The EURD reference date, whatever it is', 'The date of the first trial'], answer: 0, why: 'The IBD is the first approval anywhere.' },
+  { id: 'q2', q: 'A PBRER covers 36 months. When is it due?', options: ['90 days after the DLP', '70 days after the DLP', '60 days after the DLP', '30 days after the DLP'], answer: 0, why: '70 days for intervals up to 12 months, 90 days for longer ones.' },
+  { id: 'q3', q: 'A drug was approved in the US on 10 July 2026. Which PADERs follow?', options: ['Quarterly to July 2029, then annual', 'Annual from the start', 'Quarterly for 2 years, then 6-monthly', 'Every 6 months for 2 years'], answer: 0, why: '21 CFR 314.80(c)(2): quarterly for 3 years from approval, then annually.' },
+  { id: 'q4', q: 'How long after the end of a quarter is a quarterly PADER due?', options: ['30 days', '60 days', '70 days', '15 days'], answer: 0, why: 'Quarterly PADERs are due within 30 days of the end of the quarter; annual ones within 60 days of the anniversary.' },
+  { id: 'q5', q: 'The EURD list published on 20 May 2026 changes a substance\'s PSUR frequency. When does the change apply?', options: ['From 20 November 2026', 'At once', 'From the next calendar year', 'After the next PSUSA'], answer: 0, why: 'An amendment to the EURD list takes effect 6 months after publication.' },
+  { id: 'q6', q: 'India approved a drug on 18 January 2024. When is the last 6-monthly PSUR period over?', options: ['17 January 2026', '17 July 2025', '17 January 2025', '17 January 2028'], answer: 0, why: '6-monthly for the first 2 years, then annual for 2 more.' },
+  { id: 'q7', q: 'How long does a company have to send an India PSUR?', options: ['30 calendar days after the period ends', '60 days', '70 days', '15 days'], answer: 0, why: 'NDCT Rules 2019, Fifth Schedule.' },
+  { id: 'q8', q: 'A PBRER interval runs from 14 March 2026 to 13 March 2027. CCDS 3.0 took effect on 3 August 2026 and 4.0 on 15 September 2026. Which CCDS is the reference?', options: ['The one in force on 14 March 2026', 'CCDS 4.0, the current one', 'CCDS 3.0', 'Whichever was in force at the DLP'], answer: 0, why: 'E2C(R2) section 4: the CCDS in force at the start of the interval; later changes are described in their own section.' },
+  { id: 'q9', q: 'A US waiver moves the PBRER DLP so that a 3.5-month gap opens after the last PADER. Which fix does FDA not accept?', options: ['Extending the first PBRER back by 3.5 months', 'A one-time PADER for the gap', 'Letting the last PADER overlap the first PBRER', 'Choosing a DLP that leaves no gap'], answer: 0, why: 'The first PBRER may be extended by up to 3 months; a longer gap needs a one-time PADER or an overlap.' },
+  { id: 'q10', q: 'What replaces the US IND annual report for a sponsor that writes a DSUR?', options: ['The DSUR, which FDA accepts in its place', 'Nothing: both are always needed', 'The PBRER', 'The EU annual safety report'], answer: 0, why: 'FDA accepts the DSUR to meet 21 CFR 312.33.' },
+  { id: 'q11', q: 'Where does an EU annual safety report for a clinical trial go?', options: ['CTIS, in DSUR format', 'The PSUR Repository', 'EudraVigilance as an ICSR', 'Each national authority by email'], answer: 0, why: 'Regulation (EU) 536/2014, Article 43.' },
+  { id: 'q12', q: 'Which reference document judges expectedness in a DSUR?', options: ['The RSI in effect at the start of the period, per region', 'The CCDS in force at the DLP', 'The latest IB edition', 'The SmPC only'], answer: 0, why: 'ICH E2F: the RSI in effect at the start of the reporting period.' },
+]

@@ -1,0 +1,55 @@
+# Aggregate Report Planner
+
+Plan every periodic safety report a product owes in the US, the EU and India, then (in later
+phases) write the PBRER, DSUR, PADER and India PSUR from the product's own data. Everything runs in
+the browser; checks are rules, with no AI service.
+
+**Training only.** Products, companies, EURD list entries and dates are fictional; regulation and
+guideline names are real.
+
+## Phase 1: set-up and calendar (live)
+
+- **Set-up**: product, birth dates (IBD, US, EU and India approvals, DIBD, IND date), the EURD
+  entry, a US waiver to submit the PBRER in place of the PADER (with the gap options when the DLP
+  moves), DSUR choices and India trial status reports, and reference documents (CCDS versions and
+  RSI editions by region) with their effective dates.
+- **EURD list**: a fictional list of 12 substances in the columns of the real one, with amendments
+  that apply 6 months after publication.
+- **Calendar**: every PADER, PBRER under waiver, EU PSUR, DSUR, EU annual safety report, India PSUR
+  and India trial status report in the planning window, as a timeline by region and a month list,
+  with the reference version in force at the start of each interval and an `.ics` export of the
+  deadlines. Edit any report to see what the checks catch.
+- **Rules**: CAL-01 to CAL-08 (missing reports, DLPs off their birth date or EURD entry, gaps and
+  overlaps, due dates, periodicity changes, clashes, late or missed submissions) and REF-01 and
+  REF-02 (CCDS and RSI version at the start of the interval).
+- **Learn**: lesson 1, "Which report, when", with 12 quiz questions.
+- **Mission M1**: build a 3-year calendar by hand for Velquora, approved in the US, the EU and India.
+
+Ostrevia is the worked example: approved in the US on 14 March 2023 (the IBD), in the EU on
+20 June 2023 and in India on 18 January 2024 (fictional), with CCDS versions from the Labelling
+Workbench and IB editions from the Protocol Builder.
+
+## Sources
+
+ICH E2C(R2) and E2F; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;
+21 CFR 314.80, 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
+536/2014 Article 43; NDCT Rules 2019, Fifth Schedule and Third Schedule.
+
+## Coming next
+
+Phase 2: the seeded safety database, tabulations, exposure, PADER and India PSUR. Phase 3: PBRER
+with signals from the Signal Detection Lab. Phase 4: DSUR. Phase 5: review, sign-off and hand-offs.
+
+## Develop
+
+```
+npm install
+npm test
+npm run dev
+npm run build
+```
+
+React, Vite and IndexedDB; project export and import as a file, with `userId` and `classId` on
+every saved object. Licensed under Apache-2.0; see LICENSE and NOTICE.
+
+Built by Khan Gulrez Shagufa Fazal Ahmed
