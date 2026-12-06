@@ -148,12 +148,20 @@ Workbench and IB editions from the Protocol Builder.
   be explained (rules XR-01 to XR-04). Ostrevia's data hold one on purpose: the PBRER estimates the
   blinded HRP-301 arms from the 3:1 randomisation (E2F 6.1 allows this, with the method stated) while
   the DSUR presents the trial blinded.
+- **More regions** (Set-up, optional): Japan's periodic safety reports during re-examination (every
+  6 months for 2 years, then annually, due within 70 days; PMD Act Enforcement Regulations Article
+  63(3) and the MHLW notice of 17 May 2013), Canada's annual summary report (prepared every year,
+  sent only on request; Food and Drug Regulations C.01.018 and Health Canada's guidance), and
+  Brazil's RPBR on the ANVISA list's dates (70 or 90 days; RDC 406/2020 and IN 63/2020). They join the
+  calendar, the checks, the production plan and the compliance dashboard.
 
 ## Sources
 
 ICH E2C(R2) and E2F; GVP Modules V and VII; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;
 21 CFR 314.80 (including (c)(2)(ii) on PADER content), 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
-536/2014 Article 43 and the CTCG Q&A on the RSI; NDCT Rules 2019, Fifth Schedule and Third Schedule.
+536/2014 Article 43 and the CTCG Q&A on the RSI; NDCT Rules 2019, Fifth Schedule and Third Schedule; 21 CFR Part 11
+and EU GMP Annex 11; Japan's PMD Act Enforcement Regulations Article 63 and MHLW notice 0517-2 (2013); Canada's Food
+and Drug Regulations C.01.018 and Health Canada's guidance on summary reports; Brazil's RDC 406/2020 and IN 63/2020.
 
 ## Develop
 

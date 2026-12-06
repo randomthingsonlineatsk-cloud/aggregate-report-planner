@@ -4,7 +4,9 @@
 // editions 2 to 4). Every product, company and date is fictional.
 import type { PSignal, Risk } from './pbrer'
 
-export type Region = 'US' | 'EU' | 'IN'
+/** The three core regions, and three more a project can add (Japan, Canada, Brazil). */
+export type CoreRegion = 'US' | 'EU' | 'IN'
+export type Region = CoreRegion | 'JP' | 'CA' | 'BR'
 export type RefKind = 'CCDS' | 'RSI' | 'SmPC' | 'US label' | 'India insert'
 export type GapOption = 'overlap' | 'one-time PADER' | 'extend'
 
@@ -35,6 +37,13 @@ export interface Project {
   compliance?: import('./compliance').Compliance
   /** Explanations for cross-report differences, by finding key. */
   xr?: Record<string, string>
+  /** Optional regions. Japan: periodic safety reports during re-examination; Canada: annual summary
+   * reports (prepared, submitted on request); Brazil: RPBR on the dates ANVISA lists. */
+  more?: {
+    jp?: { approval: string; reexamYears: number; anchor: string }
+    ca?: { firstSale: string; anchor: string }
+    br?: { approval: string; months: number; firstDlp: string }
+  }
 }
 
 const C1 = ['Upper respiratory tract infection', 'Head pain', 'Nausea', 'Acne', 'Herpes zoster', 'Liver enzymes raised', 'Neutropenia']

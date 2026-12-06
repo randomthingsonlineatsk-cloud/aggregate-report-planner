@@ -23,9 +23,9 @@ import { TrialDataView } from './TrialDataView'
 
 type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'timeline' | 'compliance' | 'missions' | 'classroom'
 const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['timeline', 'Production'], ['compliance', 'Compliance'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions'], ['classroom', 'Classroom']]
-const REGION_NAME: Record<Region, string> = { US: 'United States', EU: 'European Union', IN: 'India' }
-const REGION_COLOR: Record<Region, string> = { US: 'fill-lab-fda', EU: 'fill-lab-ema', IN: 'fill-lab-cdsco' }
-const REGION_TEXT: Record<Region, string> = { US: 'text-lab-fda', EU: 'text-lab-ema', IN: 'text-lab-cdsco' }
+const REGION_NAME: Record<Region, string> = { US: 'United States', EU: 'European Union', IN: 'India', JP: 'Japan', CA: 'Canada', BR: 'Brazil' }
+const REGION_COLOR: Record<Region, string> = { US: 'fill-lab-fda', EU: 'fill-lab-ema', IN: 'fill-lab-cdsco', JP: 'fill-lab-red', CA: 'fill-lab-amber', BR: 'fill-lab-text-muted' }
+const REGION_TEXT: Record<Region, string> = { US: 'text-lab-fda', EU: 'text-lab-ema', IN: 'text-lab-cdsco', JP: 'text-lab-red', CA: 'text-lab-amber', BR: 'text-lab-text-muted' }
 
 export default function App() {
   const me = useMemo(who, [])
@@ -52,7 +52,7 @@ export default function App() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Aggregate Report Planner</h1>
-          <p className="text-sm text-muted-foreground">Plan every periodic safety report a product owes in the US, the EU and India. Fictional products and dates.</p>
+          <p className="text-sm text-muted-foreground">Plan every periodic safety report a product owes in the US, the EU and India (and, optionally, Japan, Canada and Brazil). Fictional products and dates.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <select className={field} aria-label="Product" value={p.product.code} onChange={(e) => setState((s) => switchProduct(s, e.target.value, me))}>{PRODUCTS.map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select>
@@ -126,6 +126,7 @@ function Setup({ p, setP, reset }: { p: Project; setP: (f: (p: Project) => Proje
         {p.dates.dibd && p.dates.ibd && p.dates.dibd > p.dates.ibd && <p className="mt-2 rounded bg-lab-amber-soft px-2 py-1 text-xs">The DIBD is after the IBD: a product is tested in trials before it is approved, so the first trial authorisation should come first.</p>}
         {p.dates.ibd && [p.dates.usApproval, p.dates.euApproval, p.dates.indiaApproval].some((d) => d && d < p.dates.ibd) && <p className="mt-2 rounded bg-lab-amber-soft px-2 py-1 text-xs">An approval is earlier than the IBD; the IBD is the first approval anywhere.</p>}
       </section>
+      <MoreRegions p={p} setP={setP} />
       <section className={panel}>
         <h2 className="mb-3 font-semibold">Regions and routes</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -225,7 +226,7 @@ function EurdList({ p, setP }: { p: Project; setP: (f: (p: Project) => Project) 
 function Calendar({ p, setP, actual, expected, findings }: { p: Project; setP: (f: (p: Project) => Project) => void; actual: Report[]; expected: Report[]; findings: Finding[] }) {
   const [view, setView] = useState<'timeline' | 'months'>('timeline')
   const [sel, setSel] = useState<string | null>(null)
-  const [regions, setRegions] = useState<Region[]>(['US', 'EU', 'IN'])
+  const [regions, setRegions] = useState<Region[]>(['US', 'EU', 'IN', 'JP', 'CA', 'BR'])
   const shown = actual.filter((r) => inWindow(r, p.window) && regions.includes(r.region))
   const r = actual.find((x) => x.id === sel) ?? null
   const ov = (id: string, o: Override | null) => setP((x) => { const all = { ...x.overrides }; if (o) all[id] = { ...(all[id] ?? {}), ...o }; else delete all[id]; return { ...x, overrides: all } })
@@ -240,7 +241,7 @@ function Calendar({ p, setP, actual, expected, findings }: { p: Project; setP: (
             {e?.amendment && <p className="text-xs text-lab-ema">EU: the EURD list of {e.amendment.published} changes the frequency to {freqLabel(e.amendment.frequencyMonths)} from {addMonths(e.amendment.published, 6)}; the next EU PSUR DLP after that is {expected.find((x) => x.type === 'PSUR' && x.dlp > addMonths(e.amendment!.published, 6))?.dlp ?? 'outside the plan'}.</p>}
           </div>
           <div className="flex flex-wrap gap-2">
-            {(['US', 'EU', 'IN'] as Region[]).map((g) => <label key={g} className={cn('flex items-center gap-1 text-sm', REGION_TEXT[g])}><input type="checkbox" checked={regions.includes(g)} onChange={(ev) => setRegions((x) => (ev.target.checked ? [...x, g] : x.filter((y) => y !== g)))} />{g}</label>)}
+            {([...new Set<Region>(['US', 'EU', 'IN', ...actual.map((r) => r.region)])]).map((g) => <label key={g} className={cn('flex items-center gap-1 text-sm', REGION_TEXT[g])}><input type="checkbox" checked={regions.includes(g)} onChange={(ev) => setRegions((x) => (ev.target.checked ? [...x, g] : x.filter((y) => y !== g)))} />{g}</label>)}
             <button className={cn(btn, view === 'timeline' && 'border-primary')} onClick={() => setView('timeline')}>Timeline</button>
             <button className={cn(btn, view === 'months' && 'border-primary')} onClick={() => setView('months')}>Month list</button>
             <button className={btn} onClick={() => download(`${p.product.brand.toLowerCase()}-safety-reports.ics`, ics(shown.filter((x) => !x.removed), p.product.brand), 'text/calendar')}>Export .ics</button>
@@ -264,7 +265,7 @@ function Calendar({ p, setP, actual, expected, findings }: { p: Project; setP: (
 }
 
 function Timeline({ p, reports, sel, setSel }: { p: Project; reports: Report[]; sel: string | null; setSel: (s: string) => void }) {
-  const lanes = (['US', 'EU', 'IN'] as Region[]).flatMap((g) => [...new Set(reports.filter((r) => r.region === g).map((r) => CHAIN[r.type]))].map((c) => ({ g, c })))
+  const lanes = (['US', 'EU', 'IN', 'JP', 'CA', 'BR'] as Region[]).flatMap((g) => [...new Set(reports.filter((r) => r.region === g).map((r) => CHAIN[r.type]))].map((c) => ({ g, c })))
   const W = 900, left = 150, top = 22, lane = 30, H = top + lanes.length * lane + 10
   const t0 = Date.parse(p.window.from), t1 = Date.parse(addDays(p.window.to, 1))
   const x = (d: string) => left + Math.max(0, Math.min(1, (Date.parse(d) - t0) / (t1 - t0))) * (W - left - 10)
@@ -325,7 +326,7 @@ function ReportTable({ reports, sel, setSel, findings }: { reports: Report[]; se
               <td className="pr-2 whitespace-nowrap text-xs">{r.start} → {r.months} mo</td>
               <td className="pr-2 whitespace-nowrap">{r.dlp}</td><td className="pr-2 whitespace-nowrap">{r.due}</td>
               <td className="pr-2 text-xs">{r.reference ? `${r.reference.kind} ${r.reference.version ?? '—'}` : '—'}</td>
-              <td className="text-xs">{r.submittedOn ? `Submitted ${r.submittedOn}` : r.due < today() ? 'Not submitted' : 'Planned'}</td>
+              <td className="text-xs">{r.submittedOn ? `${r.type === 'CA-ASR' ? 'Prepared' : 'Submitted'} ${r.submittedOn}` : r.due < today() ? (r.type === 'CA-ASR' ? 'Not prepared' : 'Not submitted') : 'Planned'}</td>
             </tr>
           ))}
         </tbody>
@@ -442,6 +443,47 @@ function Missions({ rows, setRows, passed, pass }: { rows: Row[]; setRows: (f: (
         <ul className="mt-1 flex flex-col gap-0.5 text-xs">{result.checks.map((c) => <li key={c.label} className={c.ok ? 'text-lab-cdsco' : 'text-muted-foreground'}>{c.ok ? '✓' : '○'} {c.label}</li>)}</ul>
         {result.hints.length > 0 && <ul className="mt-2 flex flex-col gap-0.5 text-xs">{result.hints.map((h) => <li key={h} className="rounded bg-lab-amber-soft px-2 py-1">{h}</li>)}</ul>}
       </div>}
+    </section>
+  )
+}
+
+/** Japan, Canada and Brazil: optional, off until switched on. */
+function MoreRegions({ p, setP }: { p: Project; setP: (f: (p: Project) => Project) => void }) {
+  const m = p.more ?? {}, ibd = p.dates.ibd
+  const put = (k: 'jp' | 'ca' | 'br', v: unknown) => setP((x) => ({ ...x, more: { ...(x.more ?? {}), [k]: v } }))
+  const dlpBefore = (a: string) => (a ? addDays(a, -1) : '')
+  return (
+    <section className={panel}>
+      <h2 className="mb-1 font-semibold">More regions</h2>
+      <p className="mb-3 text-xs text-muted-foreground">Optional. Each adds its reports to the calendar, the production plan and the compliance dashboard (they are planned, not written, in this app). Dates are fictional.</p>
+      <div className="flex flex-col gap-3 text-sm">
+        <div>
+          <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={!!m.jp} onChange={(e) => put('jp', e.target.checked ? { approval: '2024-06-24', reexamYears: 8, anchor: ibd } : undefined)} />Japan: periodic safety reports during re-examination</label>
+          <p className="text-xs text-muted-foreground">Every 6 months for 2 years, then annually, until the re-examination period ends; due within 70 days; a PBRER may be attached (PMD Act Enforcement Regulations Article 63(3); MHLW notice of 17 May 2013). DLPs fall on a designated date, generally the IBD.</p>
+          {m.jp && <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <L label="Japanese approval"><input type="date" className={field} value={m.jp.approval} onChange={(e) => put('jp', { ...m.jp, approval: e.target.value })} /></L>
+            <L label="Re-examination (years)"><input type="number" min={4} max={10} className={field} value={m.jp.reexamYears} onChange={(e) => put('jp', { ...m.jp, reexamYears: Math.min(10, Math.max(1, Number(e.target.value) || 8)) })} /></L>
+            <L label="Designated date for DLPs"><input type="date" className={field} value={m.jp.anchor} onChange={(e) => put('jp', { ...m.jp, anchor: e.target.value })} /></L>
+          </div>}
+        </div>
+        <div>
+          <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={!!m.ca} onChange={(e) => put('ca', e.target.checked ? { firstSale: '2023-09-01', anchor: ibd } : undefined)} />Canada: annual summary reports</label>
+          <p className="text-xs text-muted-foreground">Prepared every year from the first sale in Canada, covering the previous 12 months, and sent to Health Canada only when it asks, within the time its letter sets (Food and Drug Regulations C.01.018). Health Canada prefers DLPs on the IBD and calls completion within 70 days common practice; the PBRER format is encouraged.</p>
+          {m.ca && <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <L label="First sale in Canada"><input type="date" className={field} value={m.ca.firstSale} onChange={(e) => put('ca', { ...m.ca, firstSale: e.target.value })} /></L>
+            <L label="DLP anniversary from"><input type="date" className={field} value={m.ca.anchor} onChange={(e) => put('ca', { ...m.ca, anchor: e.target.value })} /></L>
+          </div>}
+        </div>
+        <div>
+          <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={!!m.br} onChange={(e) => put('br', e.target.checked ? { approval: '2024-02-01', months: 12, firstDlp: dlpBefore(ibd ? addMonths(ibd, 12) : '2024-03-14') } : undefined)} />Brazil: RPBR (PBRER format)</label>
+          <p className="text-xs text-muted-foreground">On the periodicity and dates ANVISA publishes for each active substance, in ICH E2C format; due 70 days after the DLP for periods up to 12 months, 90 days for longer ones (RDC 406/2020; IN 63/2020 Articles 16 to 20). The list entry here is fictional.</p>
+          {m.br && <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <L label="Brazilian approval"><input type="date" className={field} value={m.br.approval} onChange={(e) => put('br', { ...m.br, approval: e.target.value })} /></L>
+            <L label="ANVISA list: every (months)"><select className={field} value={m.br.months} onChange={(e) => put('br', { ...m.br, months: Number(e.target.value) })}>{[6, 12, 36].map((n) => <option key={n} value={n}>{n}</option>)}</select></L>
+            <L label="ANVISA list: a DLP"><input type="date" className={field} value={m.br.firstDlp} onChange={(e) => put('br', { ...m.br, firstDlp: e.target.value })} /></L>
+          </div>}
+        </div>
+      </div>
     </section>
   )
 }

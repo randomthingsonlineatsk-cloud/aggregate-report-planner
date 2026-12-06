@@ -5,7 +5,7 @@
 // Every case is fictional; terms come from the Study Medical Dictionary (SMD 1.1), not MedDRA.
 import { casesUntil, LAST_DLP, type Case as BaseCase } from './pvdb'
 import { codeTerm, SMD_VERSION } from './smd'
-import { inForce, type RefDoc, type RefKind, type Region } from './project'
+import { inForce, type RefDoc, type RefKind, type Region, type CoreRegion } from './project'
 import { addDays, daysBetween, today } from './dates'
 
 export const DICTIONARY = `SMD ${SMD_VERSION}`
@@ -112,7 +112,7 @@ export interface Formulation { id: string; label: string; strengthMg: number }
 export const FORMULATIONS: Formulation[] = [{ id: '10', label: '10 mg tablet', strengthMg: 10 }, { id: '25', label: '25 mg tablet', strengthMg: 25 }]
 /** Defined daily dose used for the exposure estimate (app-made: the mean daily dose in use, since the 10 and 25 mg doses are both used). */
 export const DDD_MG = 15
-export const LAUNCH: Record<Region, string> = { US: '2023-04-01', EU: '2023-07-01', IN: '2024-02-01' }
+export const LAUNCH: Record<CoreRegion, string> = { US: '2023-04-01', EU: '2023-07-01', IN: '2024-02-01' }
 
 export interface SalesRow { quarter: string; start: string; end: string; region: Region; formulation: string; units: number }
 const salesCaches = new Map<string, SalesRow[]>()
@@ -120,11 +120,11 @@ const salesCaches = new Map<string, SalesRow[]>()
 export function sales(end = dataEnd()): SalesRow[] {
   const hit = salesCaches.get(end); if (hit) return hit
   const out: SalesRow[] = []
-  const base: Record<Region, number> = { US: 210000, EU: 150000, IN: 60000 }
+  const base: Record<CoreRegion, number> = { US: 210000, EU: 150000, IN: 60000 }
   for (let y = 2023; y <= Number(end.slice(0, 4)); y++) for (let q = 1; q <= 4; q++) {
     const start = `${y}-${String(3 * q - 2).padStart(2, '0')}-01`, end = addDays(q === 4 ? `${y + 1}-01-01` : `${y}-${String(3 * q + 1).padStart(2, '0')}-01`, -1)
     if (start > end) continue
-    for (const region of ['US', 'EU', 'IN'] as Region[]) {
+    for (const region of ['US', 'EU', 'IN'] as CoreRegion[]) {
       if (end < LAUNCH[region]) continue
       const qs = Math.max(0, Math.round(daysBetween(LAUNCH[region], start) / 91))
       for (const f of FORMULATIONS) {

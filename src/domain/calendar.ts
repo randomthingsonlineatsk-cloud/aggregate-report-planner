@@ -13,19 +13,29 @@
 // anniversary; FDA accepts the DSUR in its place); Regulation (EU) 536/2014 Article 43 (annual
 // safety report in DSUR format through CTIS); NDCT Rules 2019 Fifth Schedule 1(5)(C) (India PSUR
 // every 6 months for 2 years, then annually for 2 years, within 30 days of the period's end).
+// Optional regions: Japan, Enforcement Regulations of the PMD Act Article 63(3) and MHLW notice
+// 0517-2 of 17 May 2013 (periodic safety reports every 6 months for 2 years, then annually, through
+// the re-examination period, counted from a designated date, generally the IBD; due within 70 days;
+// a PBRER may be attached). Here the 2 years run from the Japanese approval. Canada, Food and Drug
+// Regulations C.01.018 (an annual summary report of the previous 12 months, prepared every year and
+// submitted only on request; Health Canada prefers IBD-based DLPs and calls completion within 70 days
+// common practice). Brazil, RDC 406/2020 and IN 63/2020 Articles 16 to 20 (RPBR in ICH E2C format, on
+// the periodicity ANVISA publishes per active substance; due 70 days after the DLP for periods up to
+// 12 months, 90 days for longer ones).
 import { addDays, addMonths, daysBetween, monthsOf, today } from './dates'
 import { eurdById, type EurdEntry } from './eurd'
 import { inForce, type Project, type RefKind, type Region } from './project'
 
-export type ReportType = 'PADER' | 'PADER-1x' | 'PBRER' | 'PSUR' | 'DSUR' | 'ASR' | 'INDAR' | 'IN-PSUR' | 'IN-TSR'
+export type ReportType = 'PADER' | 'PADER-1x' | 'PBRER' | 'PSUR' | 'DSUR' | 'ASR' | 'INDAR' | 'IN-PSUR' | 'IN-TSR' | 'JP-PSR' | 'CA-ASR' | 'BR-RPBR'
 export const TYPE_LABEL: Record<ReportType, string> = {
   PADER: 'PADER', 'PADER-1x': 'One-time PADER (bridging)', PBRER: 'PBRER (US, under waiver)', PSUR: 'EU PSUR (PBRER format)', DSUR: 'DSUR (US, in place of the IND annual report)',
   ASR: 'EU annual safety report (DSUR, CTIS)', INDAR: 'IND annual report', 'IN-PSUR': 'India PSUR', 'IN-TSR': 'India trial status report',
+  'JP-PSR': 'Japan periodic safety report (re-examination)', 'CA-ASR': 'Canada annual summary report (prepared; sent on request)', 'BR-RPBR': 'Brazil RPBR (PBRER format)',
 }
-export const REGION_OF: Record<ReportType, Region> = { PADER: 'US', 'PADER-1x': 'US', PBRER: 'US', PSUR: 'EU', DSUR: 'US', ASR: 'EU', INDAR: 'US', 'IN-PSUR': 'IN', 'IN-TSR': 'IN' }
+export const REGION_OF: Record<ReportType, Region> = { PADER: 'US', 'PADER-1x': 'US', PBRER: 'US', PSUR: 'EU', DSUR: 'US', ASR: 'EU', INDAR: 'US', 'IN-PSUR': 'IN', 'IN-TSR': 'IN', 'JP-PSR': 'JP', 'CA-ASR': 'CA', 'BR-RPBR': 'BR' }
 /** Reports in one chain must cover time with no gap. */
-export const CHAIN: Record<ReportType, string> = { PADER: 'US post-marketing', 'PADER-1x': 'US post-marketing', PBRER: 'US post-marketing', PSUR: 'EU PSUR', DSUR: 'US development', INDAR: 'US development', ASR: 'EU development', 'IN-PSUR': 'India PSUR', 'IN-TSR': 'India trial status' }
-const REF_FOR: Partial<Record<ReportType, RefKind>> = { PBRER: 'CCDS', PSUR: 'CCDS', DSUR: 'RSI', ASR: 'RSI', INDAR: 'RSI', PADER: 'US label', 'PADER-1x': 'US label', 'IN-PSUR': 'India insert' }
+export const CHAIN: Record<ReportType, string> = { PADER: 'US post-marketing', 'PADER-1x': 'US post-marketing', PBRER: 'US post-marketing', PSUR: 'EU PSUR', DSUR: 'US development', INDAR: 'US development', ASR: 'EU development', 'IN-PSUR': 'India PSUR', 'IN-TSR': 'India trial status', 'JP-PSR': 'Japan periodic safety reports', 'CA-ASR': 'Canada annual summary reports', 'BR-RPBR': 'Brazil RPBR' }
+const REF_FOR: Partial<Record<ReportType, RefKind>> = { PBRER: 'CCDS', PSUR: 'CCDS', DSUR: 'RSI', ASR: 'RSI', INDAR: 'RSI', PADER: 'US label', 'PADER-1x': 'US label', 'IN-PSUR': 'India insert', 'JP-PSR': 'CCDS', 'CA-ASR': 'CCDS', 'BR-RPBR': 'CCDS' }
 
 export interface Report {
   id: string; type: ReportType; region: Region; start: string; dlp: string; due: string; months: number
@@ -41,6 +51,9 @@ export function dueDays(type: ReportType, months: number, p?: Pick<Project, 'ind
     case 'DSUR': case 'ASR': case 'INDAR': return 60
     case 'IN-PSUR': return 30
     case 'IN-TSR': return p?.india.tsrDueDays ?? 30
+    case 'JP-PSR': return 70
+    case 'CA-ASR': return 70
+    case 'BR-RPBR': return months <= 12 ? 70 : 90
   }
 }
 
@@ -118,6 +131,24 @@ export function generate(p: Project): Report[] {
       out.push(mk(p, 'IN-PSUR', start, dlp, k <= 4 ? `Every 6 months for 2 years from India approval (${d.indiaApproval})` : k <= 6 ? 'Annually for the next 2 years' : 'Annually, extended by the licensing authority', k))
       start = addDays(dlp, 1)
     }
+  }
+  // Optional regions.
+  const m = p.more ?? {}
+  if (m.jp?.approval) {
+    const end = addDays(addMonths(m.jp.approval, 12 * m.jp.reexamYears), -1), switchAt = addMonths(m.jp.approval, 24), anchor = m.jp.anchor || d.ibd || m.jp.approval
+    const dlps: string[] = []
+    for (let k = 1; k < 400; k++) { const dlp = addDays(addMonths(anchor, 6 * k), -1); if (dlp < m.jp.approval) continue; if (dlp > switchAt && (6 * k) % 12 !== 0) continue; dlps.push(dlp); if (dlp >= end || dlp > until) break }
+    let start = m.jp.approval
+    dlps.forEach((x, i) => { const dlp = x > end ? end : x; out.push(mk(p, 'JP-PSR', start, dlp, i === 0 || dlp <= switchAt ? `Every 6 months for 2 years from Japanese approval (${m.jp!.approval}), DLPs on the designated date (${anchor})` : `Annually after the first 2 years, until re-examination ends (${end})`, i + 1)); start = addDays(dlp, 1) })
+  }
+  if (m.ca?.firstSale) {
+    const anchor = m.ca.anchor || d.ibd || m.ca.firstSale
+    let start = m.ca.firstSale
+    for (let k = 1; k < 200 && start <= until; k++) { const dlp = addDays(addMonths(anchor, 12 * k), -1); if (dlp < start) continue; out.push(mk(p, 'CA-ASR', start, dlp, `Prepared every year from the first sale in Canada (${m.ca.firstSale}), DLP on ${anchor.slice(5)}; sent to Health Canada only on request`, k)); start = addDays(dlp, 1) }
+  }
+  if (m.br?.approval && m.br.firstDlp && m.br.months > 0) {
+    let start = m.br.approval
+    for (let k = 0, n = 1; k < 200 && start <= until; k++) { const dlp = addDays(addMonths(addDays(m.br.firstDlp, 1), m.br.months * k), -1); if (dlp < start) continue; out.push(mk(p, 'BR-RPBR', start, dlp, `ANVISA list for ${p.product.inn}: every ${m.br.months} months, DLP ${m.br.firstDlp.slice(5)}`, n++)); start = addDays(dlp, 1) }
   }
   // Development: DSUR (US: in place of the IND annual report), EU annual safety report, India trial status.
   if (d.trialsEnd) {
