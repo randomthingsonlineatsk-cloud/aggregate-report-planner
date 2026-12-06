@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { TYPE_LABEL, type Report } from './domain/calendar'
 import type { Project } from './domain/project'
-import { buildDraft, checkDraft, documentHtml, FACTS, fillFacts, NUM_RULES, rebuild, sectionHtml, sectionsFor, type Draft } from './domain/reports'
+import { buildDraft, checkDraft, documentHtml, FACTS, fillFacts, NUM_RULES, promptsLeft, rebuild, sectionHtml, sectionsFor, type Draft } from './domain/reports'
 import { PBRER_RULES } from './domain/pbrer'
 import { PbrerPanels } from './PbrerPanels'
 import { dataEnd } from './domain/safety'
@@ -57,10 +57,11 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
               {close && <button className={btn} onClick={close}>Back to the list</button>}
               <button className={btn} onClick={() => download(`${d.title.replace(/[^A-Za-z0-9]+/g, '-')}.doc`, documentHtml(d, p), 'application/msword')}>Word</button>
               <button className={btn} onClick={print}>Print or PDF</button>
-              <button className={btn} onClick={() => set((x) => ({ ...x, status: x.status === 'final' ? 'draft' : 'final' }))} disabled={!locked && findings.some((f) => f.severity === 'high')} title={!locked && findings.some((f) => f.severity === 'high') ? 'Clear the high findings first' : ''}>{locked ? 'Unlock' : 'Mark final'}</button>
+              <button className={btn} onClick={() => set((x) => ({ ...x, status: x.status === 'final' ? 'draft' : 'final' }))} disabled={!locked && findings.some((f) => f.severity === 'high')} title={!locked && findings.some((f) => f.severity === 'high') ? `Clear the ${findings.filter((f) => f.severity === 'high').length} high findings first${promptsLeft(d).length ? `, including the prompts left in ${promptsLeft(d).length} section(s)` : ''}` : ''}>{locked ? 'Unlock' : 'Mark final'}</button>
               {remove && <button className={btn} onClick={remove}>Delete</button>}
             </div>
           </div>
+          {!locked && promptsLeft(d).length > 0 && <p className="rounded-md bg-lab-amber-soft px-3 py-2 text-xs">{promptsLeft(d).length} section{promptsLeft(d).length === 1 ? '' : 's'} still hold{promptsLeft(d).length === 1 ? 's' : ''} a prompt in [square brackets] ({promptsLeft(d).map((x) => x.title.split('. ')[0]).join(', ')}). Replace each with your own text; the report cannot be marked final until you do.</p>}
           <fieldset disabled={locked} className="flex flex-col gap-3">
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold">Key figures</h3>{!hideFill && <button className={btn} onClick={() => set((x) => fillFacts(x, p))}>Fill from the data</button>}</div>
@@ -76,7 +77,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
           const fs = findings.filter((f) => f.section === s.id)
           return (
             <section key={s.id} className={cn(panel, 'flex flex-col gap-2', fs.some((f) => f.severity === 'high') && 'border-lab-red')}>
-              <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{s.title}</h3><button className="text-xs underline" onClick={() => setPreview((x) => ({ ...x, [s.id]: !x[s.id] }))}>{preview[s.id] ? 'Edit' : 'Preview'}</button></div>
+              <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{s.title}{/\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? '') && <span className="ml-2 rounded bg-lab-amber-soft px-1.5 py-0.5 text-[10px] font-normal text-lab-amber">prompt to replace</span>}</h3><button className="text-xs underline" onClick={() => setPreview((x) => ({ ...x, [s.id]: !x[s.id] }))}>{preview[s.id] ? 'Edit' : 'Preview'}</button></div>
               {preview[s.id] || locked
                 ? <div className="report text-sm" dangerouslySetInnerHTML={{ __html: sectionHtml(d, p, d.sections[s.id] ?? '') }} />
                 : <textarea className={cn(field, 'min-h-28 font-mono text-xs')} value={d.sections[s.id] ?? ''} onChange={(e) => set((x) => ({ ...x, sections: { ...x.sections, [s.id]: e.target.value } }))} />}

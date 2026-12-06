@@ -85,7 +85,7 @@ export const P1 = {
   id: 'P1', title: 'Write the Ostrevia PADER for the last quarter (14 December 2025 to 13 March 2026)', pass: 80,
   brief: [
     'The twelfth quarterly PADER is the last before the waiver takes over. Open it from the Reports tab.',
-    'Fill the key figures from the data, then write the analysis in sections 1 and 2 in your own words.',
+    'Fill the key figures from the data. Sections 1 and 2 each end with a prompt in [square brackets]: replace both with your own analysis. A report that still holds a prompt cannot be marked final (CON-01).',
     'Section 3 is empty: record the actions taken since the last report. The US labeling changed during the quarter (see Set-up, Reference documents).',
     'Clear every high finding before you check.',
   ],
@@ -109,11 +109,13 @@ export function gradeP1(d: Draft | undefined, p: Project): Result {
   const src = sourceFacts('PADER', '2025-12-14', P1.dlp, p)
   checks.push({ label: 'The PADER for the quarter ending 13 March 2026 is started', ok: !!d, points: 1 })
   for (const k of Object.keys(src)) checks.push({ label: `Key figure "${k}" matches the data`, ok: !!d && d.facts[k] === src[k], points: 1 })
-  checks.push({ label: 'Every section is written (CON-01)', ok: !!d && !f.some((x) => x.rule === 'CON-01'), points: 2 })
+  checks.push({ label: 'Every section is written and no prompt is left in [square brackets] (CON-01)', ok: !!d && !f.some((x) => x.rule === 'CON-01'), points: 2 })
   checks.push({ label: 'No number findings (NUM rules)', ok: !!d && !f.some((x) => x.rule.startsWith('NUM')), points: 2 })
   const words = (t: string) => t.replace(/\{\{[^}]+\}\}/g, '').replace(/\[[^\]]*\]/g, '').split(/\s+/).filter((w) => /[a-z]/i.test(w)).length
-  const own = d ? words(d.sections.narrative ?? '') - words(SECTIONS.PADER[0].template) : 0
-  checks.push({ label: 'Section 1 holds your own analysis (at least 60 words besides the template)', ok: own >= 60, points: 1 })
+  const own = (i: number) => (d ? words(d.sections[SECTIONS.PADER[i].id] ?? '') - words(SECTIONS.PADER[i].template) : 0)
+  const prompt = (id: string) => !!d && /\[[A-Z][^\]]{10,}\]/.test(d.sections[id] ?? '')
+  checks.push({ label: 'Section 1: the prompt is replaced by your own analysis (at least 60 words besides the template)', ok: !!d && !prompt('narrative') && own(0) >= 60, points: 1 })
+  checks.push({ label: 'Section 2: the prompt is replaced by your own analysis of the 15-day Alert reports (at least 15 words)', ok: !!d && !prompt('alerts') && own(1) >= 15, points: 1 })
   checks.push({ label: 'Section 3 records the US labeling revision of February 2026', ok: !!d && /label/i.test(sectionText(d, p, 'actions')) && /(February 2026|2026-02-12|12 February)/i.test(sectionText(d, p, 'actions')), points: 2 })
   return total(checks, P1.pass)
 }

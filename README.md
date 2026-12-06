@@ -47,7 +47,10 @@ Workbench and IB editions from the Protocol Builder.
 - **Rules**: NUM-01 to NUM-07 and CON-01 and CON-02 (cumulative arithmetic, exposure, totals, fatal
   cases, summary numbers, patient-years from the DDD, the PADER index, required sections, dictionary).
 - **Learn**: lesson 2, "Tabulations, exposure, the PADER and the India PSUR".
-- **Missions P1 and P2**: write the last quarterly PADER; fix an India PSUR with eight errors.
+- **Prompts**: template text the writer must replace sits in [square brackets]. A section that still
+  holds one is flagged (CON-01, high) and marked "prompt to replace", and a report cannot be marked
+  final until every prompt is gone; this applies to the PADER, the India PSUR and the PBRER alike.
+- **Missions P1 and P2**: write the last quarterly PADER (both analysis prompts replaced and the labeling change recorded); fix an India PSUR with eight errors.
 
 ## Phase 3: the PBRER (live)
 

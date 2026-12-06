@@ -278,6 +278,12 @@ export function checkDraft(d: Draft, p: Project): NumFinding[] {
   return out
 }
 
+/** Sections that still hold a writer's prompt in [square brackets]; a report with any cannot be marked final (CON-01). */
+export const promptsLeft = (d: Draft) => sectionsFor(d).filter((s) => /\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? ''))
+
+/** Whether a draft can be marked final: no high finding (prompts left are high CON-01 findings). */
+export const canFinalise = (d: Draft, p: Project) => !checkDraft(d, p).some((f) => f.severity === 'high')
+
 /** The tables again from the data, keeping the text. */
 export function rebuild(d: Draft, p: Project): Draft { return { ...d, ...tables(d.type, d.start, d.dlp, p), ...(d.pb ? { pb: { ...d.pb, studyExposure: studyExposure(d.dlp), studySaes: studySaes(d.dlp) } } : {}) } }
 export function fillFacts(d: Draft, p: Project): Draft { return { ...d, facts: { ...sourceFacts(d.type, d.start, d.dlp, p) } } }

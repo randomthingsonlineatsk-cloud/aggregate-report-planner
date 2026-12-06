@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { ostrevia } from '../src/domain/project'
 import { calFor, gradeP1, gradeP2, P1, p2Draft } from '../src/domain/missions'
-import { buildDraft, checkDraft, documentHtml, fillFacts, rebuild, sourceFacts } from '../src/domain/reports'
+import { buildDraft, canFinalise, checkDraft, documentHtml, fillFacts, promptsLeft, rebuild, sourceFacts } from '../src/domain/reports'
 import { exposure, isAlert, ostreviaCases, tabulate, DDD_MG, finishExposure, dataEnd, FROZEN_END, sales, setToday } from '../src/domain/safety'
 import { extensionQuarter, extensionQuarters } from '../src/domain/pvdb'
 
@@ -82,6 +82,15 @@ describe('PADER', () => {
       actions: 'The US labeling was revised on 12 February 2026 (February 2026 revision) to add pneumonia, cellulitis and anaemia, following CCDS 2.0. No other action was taken.' } }
     const g = gradeP1(done, p)
     expect(g.checks.filter((c) => !c.ok)).toEqual([]); expect(g.passed).toBe(true)
+  })
+  test('prompts left block sign-off and cost P1 points', () => {
+    expect(promptsLeft(d).map((s) => s.id)).toEqual(['narrative', 'alerts'])
+    expect(canFinalise(d, p)).toBe(false)
+    const half = { ...d, sections: { ...d.sections, narrative: d.sections.narrative.replace(/\[Your analysis[^\]]*\]/, 'Reporting stayed close to earlier quarters, with pulmonary embolism the main serious unlisted event; it is being evaluated as a signal and will be followed in the next report, together with the infarction reports received since October, which are also being evaluated now and will be presented with their analysis once the evaluation concludes in the coming months. No other event stands out, and acne and upper respiratory tract infection remain the most reported listed reactions this quarter.'), actions: 'The US labeling was revised on 12 February 2026 (February 2026 revision). No other action.' } }
+    const g = gradeP1(half, p)
+    expect(g.checks.find((c) => c.label.startsWith('Section 1'))?.ok).toBe(true)
+    expect(g.checks.find((c) => c.label.startsWith('Section 2'))?.ok).toBe(false)
+    expect(checkDraft(half, p).filter((f) => f.rule === 'CON-01').map((f) => f.section)).toEqual(['alerts'])
   })
   test('Word export carries the footer and the tables', () => { const h = documentHtml(d, p); expect(h).toContain('Khan Gulrez Shagufa Fazal Ahmed'); expect(h).toContain('<table') })
 })
