@@ -138,6 +138,10 @@ Workbench and IB editions from the Protocol Builder.
   session and the password after that (11.200), and signing locked after three failures (11.300).
   Signatures show in the printed report and in the report file. A training model: passwords are hashed
   (PBKDF2) and kept in this browser only.
+- **Compliance dashboard** (Compliance tab): reports due in a period, on time, late and overdue, the
+  on-time rate against a target, by region and by report type. Each late or overdue report takes a
+  root cause and a CAPA with an owner, a due date, a status and an effectiveness check; rules CMP-01
+  to CMP-05. A practice history makes three past reports go wrong to work on.
 
 ## Sources
 
