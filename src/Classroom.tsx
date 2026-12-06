@@ -95,7 +95,7 @@ function Student({ s, me, state, who, refresh, run }: { s: Session; me: Me; stat
       <section className={cn(panel, 'overflow-x-auto')}>
         <h3 className="text-sm font-semibold">{me.class.name} · instructor {me.class.instructorName}</h3>
         <p className="mb-2 text-xs text-muted-foreground">You are {me.member?.name}. Do each assigned mission on the Missions tab, then send your work here; your current score goes with it, and the instructor re-scores it.</p>
-        <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th>Mission</th><th>Due (UTC)</th><th>Note</th><th>Your score now</th><th>Sent</th><th /></tr></thead>
+        <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th>Mission</th><th>Due (UTC)</th><th>Note</th><th>Your score now</th><th>Sent</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{me.assignments.map((a) => {
             const subs = me.submissions.filter((x) => x.assignmentId === a.id), top = subs.reduce((m, x) => Math.max(m, x.verifiedScore ?? x.score), -1)
             let now = '—'; try { now = `${score(workFor(a.missionId, state, who)).percent}%` } catch { /* not started */ }

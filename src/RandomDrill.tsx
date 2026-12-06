@@ -35,7 +35,7 @@ export function RandomDrill({ state, setState }: { state: State; setState: (f: (
           <button className={btnPrimary} disabled={!dlp || !due || d.revealed} onClick={() => { add({ type: t0, dlp, due }); setDlp(''); setDue('') }}>Add</button>
           <button className={btn} disabled={rows.filter((r) => r.type === t0).length < 2 || d.revealed} onClick={() => repeat(t0)}>Repeat</button>
         </div>
-        <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th>Report</th><th>DLP</th><th>Due</th><th /></tr></thead>
+        <div className="overflow-x-auto" tabIndex={0}><table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th>Report</th><th>DLP</th><th>Due</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{[...rows].sort((a, b) => a.type.localeCompare(b.type) || a.dlp.localeCompare(b.dlp)).map((r) => <tr key={r.id} className="border-t border-border"><td className="py-1 pr-2">{TYPE_LABEL[r.type]}</td><td className="pr-2">{r.dlp}</td><td className="pr-2">{r.due}</td><td>{!d.revealed && <button className="text-xs underline" onClick={() => setD((x) => ({ ...x, rows: x.rows.filter((y) => y.id !== r.id) }))}>Remove</button>}</td></tr>)}</tbody></table></div>
         <div className="flex flex-wrap gap-2">
           <button className={btnPrimary} disabled={!rows.length} onClick={() => setGraded(true)}>Check</button>
@@ -44,7 +44,7 @@ export function RandomDrill({ state, setState }: { state: State; setState: (f: (
         {res && <div className="flex flex-col gap-1 text-sm"><p className={res.passed ? 'text-lab-cdsco' : 'text-lab-amber'}>{res.percent}% ({res.score} of {res.max} points){res.passed ? ': passed.' : '.'}</p>
           <ul className="text-xs">{res.checks.map((c) => <li key={c.label} className={c.ok ? 'text-lab-cdsco' : 'text-lab-red'}>{c.ok ? '✓' : '✗'} {c.label}</li>)}</ul>
           {res.hints.length > 0 && <ul className="list-disc pl-5 text-xs">{res.hints.map((h) => <li key={h}>{h}</li>)}</ul>}</div>}
-        {d.revealed && <div className="overflow-x-auto"><h3 className="text-sm font-semibold">The answer</h3><table className="w-full text-xs"><thead className="text-left text-muted-foreground"><tr><th>Report</th><th>Interval</th><th>DLP</th><th>Due</th><th>Why</th></tr></thead>
+        {d.revealed && <div className="overflow-x-auto" tabIndex={0}><h3 className="text-sm font-semibold">The answer</h3><table className="w-full text-xs"><thead className="text-left text-muted-foreground"><tr><th>Report</th><th>Interval</th><th>DLP</th><th>Due</th><th>Why</th></tr></thead>
           <tbody>{keyOf(s).map((r) => <tr key={r.id} className="border-t border-border align-top"><td className="py-1 pr-2">{TYPE_LABEL[r.type]}</td><td className="pr-2">{r.start}</td><td className="pr-2">{r.dlp}</td><td className="pr-2">{r.due}</td><td>{r.basis}</td></tr>)}</tbody></table></div>}
       </>}
     </section>

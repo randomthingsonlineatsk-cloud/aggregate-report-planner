@@ -27,7 +27,7 @@ export function DsurPanel({ d, p, set, locked }: { d: Draft; p: Project; set: (f
       </section>
       <section className={cn(panel, 'flex flex-col gap-2')}>
         <h3 className="text-sm font-semibold">Snapshots: exposure, deaths and dropouts</h3>
-        <div className="overflow-x-auto"><table className="text-xs">
+        <div className="overflow-x-auto" tabIndex={0}><table className="text-xs">
           <thead className="text-left text-muted-foreground"><tr><th className="pr-3">Study</th><th className="pr-3">Status</th><th className="pr-3">On the drug</th><th className="pr-3">Comparator</th><th>Enrolled</th></tr></thead>
           <tbody>{x.inventory.map((t, i) => (
             <tr key={t.id}><td className="pr-3">{t.id}</td><td className="pr-3">{t.status}{t.blindedNow ? ', blinded' : ''}</td>

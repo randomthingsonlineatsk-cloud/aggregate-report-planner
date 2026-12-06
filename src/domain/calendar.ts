@@ -15,7 +15,8 @@
 // every 6 months for 2 years, then annually for 2 years, within 30 days of the period's end).
 // Optional regions: Japan, Enforcement Regulations of the PMD Act Article 63(3) and MHLW notice
 // 0517-2 of 17 May 2013 (periodic safety reports every 6 months for 2 years, then annually, through
-// the re-examination period, counted from a designated date, generally the IBD; due within 70 days;
+// the re-examination period, counted from a designated date, generally the IBD; due within 70 days,
+// or 3 months when the materials from the survey are not in Japanese;
 // a PBRER may be attached). Here the 2 years run from the Japanese approval. Canada, Food and Drug
 // Regulations C.01.018 (an annual summary report of the previous 12 months, prepared every year and
 // submitted only on request; Health Canada prefers IBD-based DLPs and calls completion within 70 days
@@ -57,6 +58,15 @@ export function dueDays(type: ReportType, months: number, p?: Pick<Project, 'ind
   }
 }
 
+/** The due date. Japan allows 3 months instead of 70 days when the materials from the survey are not
+ * in Japanese (MHLW notice of 17 May 2013, section 3); the period runs from the end of the survey period. */
+export function dueDate(type: ReportType, dlp: string, months: number, p?: Pick<Project, 'india'> & Partial<Pick<Project, 'more'>>): string {
+  if (type === 'JP-PSR' && p?.more?.jp?.foreignData) return addMonths(dlp, 3)
+  return addDays(dlp, dueDays(type, months, p))
+}
+export const dueRule = (type: ReportType, months: number, p?: Pick<Project, 'india'> & Partial<Pick<Project, 'more'>>) =>
+  type === 'JP-PSR' && p?.more?.jp?.foreignData ? '3 months (survey materials not in Japanese)' : `${dueDays(type, months, p)} days`
+
 /** DLPs of an EURD entry: multiples of the frequency from the reference date; an amendment applies to DLPs after it takes effect. */
 export function eurdDlps(e: EurdEntry, until: string): { start: string; dlp: string; months: number; amended: boolean }[] {
   const out: { start: string; dlp: string; months: number; amended: boolean }[] = []
@@ -77,7 +87,7 @@ export function eurdDlps(e: EurdEntry, until: string): { start: string; dlp: str
 function mk(p: Project, type: ReportType, start: string, dlp: string, basis: string, n: number): Report {
   const months = monthsOf(start, dlp), region = REGION_OF[type]
   const kind = REF_FOR[type]
-  const due = addDays(dlp, dueDays(type, months, p))
+  const due = dueDate(type, dlp, months, p)
   const ref = kind ? inForce(p.refs, kind, region, start) : null
   return { id: `${type}-${dlp}-${n}`, type, region, start, dlp, due, months, basis, reference: kind ? { kind, version: ref?.version ?? null } : null, submittedOn: null }
 }
@@ -222,8 +232,8 @@ export function check(p: Project, expected: Report[], actual: Report[], now = to
       else out.push({ rule: 'CAL-02', severity: 'high', report: r.id, message: `${TYPE_LABEL[r.type]}: DLP ${r.dlp} does not follow its birth date or waiver; expected ${e.dlp} (${e.basis}).` })
       if ((r.type === 'PADER' || r.type === 'IN-PSUR') && r.months !== e.months) out.push({ rule: 'CAL-05', severity: 'high', report: r.id, message: `${TYPE_LABEL[r.type]}: a ${r.months}-month interval where the schedule gives ${e.months} months at this point.` })
     }
-    const want = addDays(r.dlp, dueDays(r.type, r.months, p))
-    if (r.due !== want) out.push({ rule: 'CAL-04', severity: 'high', report: r.id, message: `${name(r)}: due ${r.due}, but DLP + ${dueDays(r.type, r.months, p)} days = ${want}.` })
+    const want = dueDate(r.type, r.dlp, r.months, p)
+    if (r.due !== want) out.push({ rule: 'CAL-04', severity: 'high', report: r.id, message: `${name(r)}: due ${r.due}, but DLP + ${dueRule(r.type, r.months, p)} = ${want}.` })
     if (r.submittedOn && r.submittedOn > r.due) out.push({ rule: 'CAL-08', severity: 'high', report: r.id, message: `${name(r)} was submitted ${daysBetween(r.due, r.submittedOn)} days late (${r.submittedOn}; due ${r.due}).` })
     if (!r.submittedOn && r.due < now) out.push({ rule: 'CAL-08', severity: 'high', report: r.id, message: `${name(r)} is overdue by ${daysBetween(r.due, now)} days (due ${r.due}).` })
     if (r.reference && e.reference && r.reference.version !== e.reference.version) {

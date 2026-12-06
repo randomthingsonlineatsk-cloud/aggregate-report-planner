@@ -149,7 +149,8 @@ Workbench and IB editions from the Protocol Builder.
   blinded HRP-301 arms from the 3:1 randomisation (E2F 6.1 allows this, with the method stated) while
   the DSUR presents the trial blinded.
 - **More regions** (Set-up, optional): Japan's periodic safety reports during re-examination (every
-  6 months for 2 years, then annually, due within 70 days; PMD Act Enforcement Regulations Article
+  6 months for 2 years, then annually, due within 70 days, or 3 months when the survey materials are
+  not in Japanese; PMD Act Enforcement Regulations Article
   63(3) and the MHLW notice of 17 May 2013), Canada's annual summary report (prepared every year,
   sent only on request; Food and Drug Regulations C.01.018 and Health Canada's guidance), and
   Brazil's RPBR on the ANVISA list's dates (70 or 90 days; RDC 406/2020 and IN 63/2020). They join the
@@ -195,6 +196,13 @@ Workbench and IB editions from the Protocol Builder.
   found and no critical or major finding, a root cause and CAPA for every late report, a timed exam on
   time with 80% or more, and a regulator's letter answered on time with no findings. The first
   certificate is unchanged: it still counts lessons 1 to 4.
+
+## Accessibility
+
+Every tab is checked with axe-core (WCAG 2 A and AA rules and best practices) on an emulated iPhone 13,
+an emulated Pixel 7 and a desktop browser, with no violations; every control shows a visible focus
+outline and can be reached with the keyboard, including the scrollable tables. Not yet tested on a
+physical device or with a screen reader.
 
 ## Sources
 

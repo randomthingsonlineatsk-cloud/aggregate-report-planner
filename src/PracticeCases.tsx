@@ -62,7 +62,7 @@ export function PracticeCases({ practice, setPractice, who }: { practice: Practi
           <button className={btnPrimary} onClick={() => set((q) => ({ ...q, checked: true }))}>Check my answers</button>
           {p.checked && s && <span className="text-sm">{s.right} of {s.total} right ({s.percent}%)</span>}
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <h3 className="mb-1 text-sm font-semibold">Cases by term</h3>
           <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th>Term</th><th>Serious cases</th><th>Related (SARs)</th><th>Received in period</th><th>Fatal</th></tr></thead>
             <tbody>{tabulate(p).map((r) => <tr key={r.term} className="border-t border-border"><td>{r.term}</td><td>{r.cases}</td><td>{r.sar}</td><td>{r.interval}</td><td>{r.fatal}</td></tr>)}</tbody></table>

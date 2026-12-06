@@ -3,7 +3,7 @@
 // bridge, an EURD frequency change, an India extension, or Japan, Canada or Brazil. The planner's own
 // calendar is the answer key. Practice only: it does not count towards the certificate.
 import { addDays, addMonths, daysBetween, monthsOf } from './dates'
-import { dueDays, generate, TYPE_LABEL, type ReportType } from './calendar'
+import { dueDate, generate, TYPE_LABEL, type ReportType } from './calendar'
 import { freqLabel } from './eurd'
 import { ostrevia, type GapOption, type Project } from './project'
 import type { Result, Row } from './missions'
@@ -100,7 +100,7 @@ export function gradeScenario(s: Scenario, rows: Row[]): Result {
   const hints: string[] = []
   for (const t of s.types) {
     const rs = rows.filter((r) => r.type === t && r.dlp).sort((a, b) => a.dlp.localeCompare(b.dlp))
-    rs.forEach((r, i) => { if (!i) return; const months = monthsOf(addDays(rs[i - 1].dlp, 1), r.dlp), want = addDays(r.dlp, dueDays(t, months, s.project)); if (r.due && r.due !== want) hints.push(`${TYPE_LABEL[t]} with DLP ${r.dlp}: a ${months}-month interval is due ${daysBetween(r.dlp, want)} days after the DLP.`) })
+    rs.forEach((r, i) => { if (!i) return; const months = monthsOf(addDays(rs[i - 1].dlp, 1), r.dlp), want = dueDate(t, r.dlp, months, s.project); if (r.due && r.due !== want) hints.push(`${TYPE_LABEL[t]} with DLP ${r.dlp}: a ${months}-month interval is due ${daysBetween(r.dlp, want)} days after the DLP.`) })
   }
   return { score, max, percent, passed: percent >= 80, checks, hints }
 }

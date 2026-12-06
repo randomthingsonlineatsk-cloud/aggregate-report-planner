@@ -66,7 +66,7 @@ function Gantt({ r, plan, team, setPlan, reset }: { r: Report; plan: Plan; team:
         <div><h3 className="text-sm font-semibold">{TYPE_LABEL[r.type]}</h3><p className="text-xs text-muted-foreground">Period {r.start} to {r.dlp} · due {r.due} · {daysBetween(r.dlp, r.due)} days from the DLP · sign-off by the {ROLE_LABEL[roleFor(r, 'signoff')]}{r.type === 'DSUR' ? ' · the same document goes to CTIS as the EU annual safety report' : ''}</p></div>
         <button className={btn} onClick={reset}>Reset this plan</button>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <div className="relative min-w-[36rem]">
           <div className="mb-1 flex justify-between text-[10px] text-muted-foreground"><span>DLP {r.dlp}</span><span>due {r.due}</span></div>
           <div className="absolute bottom-0 top-4 w-px bg-lab-red" style={{ left: x(r.due) }} aria-hidden />
@@ -77,7 +77,7 @@ function Gantt({ r, plan, team, setPlan, reset }: { r: Report; plan: Plan; team:
           ))}
         </div>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="w-full min-w-[34rem] text-xs">
           <thead className="text-left text-muted-foreground"><tr><th>Step</th><th>Start</th><th>End</th><th>Owner</th></tr></thead>
           <tbody>{plan.steps.map((s) => {
@@ -107,7 +107,7 @@ function Workload({ live, plans, team, from, to }: { live: Report[]; plans: Proj
     <section className={cn(panel, 'flex flex-col gap-2')}>
       <h3 className="text-sm font-semibold">Workload by week</h3>
       <p className="text-xs text-muted-foreground">The most steps each person holds on one day in each week. Red means more than two at once (TL-07); a striped cell is leave.</p>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="text-[10px]"><tbody>{team.map((p) => (
           <tr key={p.id}><td className="whitespace-nowrap pr-2">{p.name}</td>
             {weeks.map((wk) => { const n = peak(p.id, wk); return <td key={wk} title={`${p.name}, week of ${wk}: ${n} step(s) at most${onLeave(p, wk) ? '; on leave' : ''}`} className={cn('h-4 w-2 min-w-2 border border-background', n > 2 ? 'bg-lab-red' : n === 2 ? 'bg-lab-amber' : n === 1 ? 'bg-primary/50' : 'bg-secondary', onLeave(p, wk) && 'bg-[repeating-linear-gradient(45deg,transparent_0_2px,currentColor_2px_3px)] text-muted-foreground')} /> })}</tr>))}
@@ -125,8 +125,8 @@ function TeamEditor({ team, setTeam }: { team: Person[]; setTeam: (f: (t: Person
     <section className={cn(panel, 'flex flex-col gap-2')}>
       <h3 className="text-sm font-semibold">The team</h3>
       <p className="text-xs text-muted-foreground">Fictional people. Add leave to see which plans it breaks; give someone a second role to cover a gap.</p>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-xs"><thead className="text-left text-muted-foreground"><tr><th>Name</th><th>Roles</th><th>Leave</th><th /></tr></thead>
+      <div className="overflow-x-auto" tabIndex={0}>
+        <table className="w-full min-w-[36rem] text-xs"><thead className="text-left text-muted-foreground"><tr><th>Name</th><th>Roles</th><th>Leave</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{team.map((p) => (
             <tr key={p.id} className="border-t border-border align-top">
               <td className="py-1 pr-2">{p.name}</td>

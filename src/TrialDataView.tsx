@@ -25,11 +25,11 @@ export function TrialDataView({ p }: { p: Project }) {
         </div>
         <p className="mt-2 text-xs text-muted-foreground">RSI in effect on {upTo}: US {rsiAt(p, 'US', upTo)?.version ?? '—'}, EU {rsiAt(p, 'EU', upTo)?.version ?? '—'}.</p>
       </section>
-      {view === 'cases' && <section className={cn(panel, 'overflow-x-auto')}>
+      {view === 'cases' && <section tabIndex={0} aria-label="Scrollable table" className={cn(panel, 'overflow-x-auto')}>
         <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr>{['Event', 'Study', 'Subject', 'Arm', 'PT', 'SOC', 'Onset', 'Serious', 'Related', 'Outcome'].map((h) => <th key={h} className="py-1 pr-2">{h}</th>)}</tr></thead>
           <tbody>{cases.map((c) => <tr key={c.id} className="border-t border-border"><td className="py-1 pr-2 font-mono text-xs">{c.id}</td><td className="pr-2">{c.study}</td><td className="pr-2 font-mono text-xs">{c.subject}</td><td className="pr-2">{c.arm}</td><td className="pr-2">{c.pt}</td><td className="pr-2 text-xs">{c.soc}</td><td className="pr-2">{c.onset}</td><td className="pr-2">{c.serious ? 'Yes' : 'No'}</td><td className="pr-2">{c.related ? 'Yes' : 'No'}</td><td className={cn('pr-2', c.death && 'text-lab-red')}>{c.outcome}</td></tr>)}</tbody></table>
       </section>}
-      {view === 'trials' && <section className={cn(panel, 'overflow-x-auto')}>
+      {view === 'trials' && <section tabIndex={0} aria-label="Scrollable table" className={cn(panel, 'overflow-x-auto')}>
         <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr>{['Study', 'Phase', 'Population', 'Started', 'Status', 'On the drug', 'Comparator', 'Enrolled'].map((h) => <th key={h} className="py-1 pr-2">{h}</th>)}</tr></thead>
           <tbody>{trials(product, upTo).map((t) => <tr key={t.id} className="border-t border-border"><td className="py-1 pr-2">{t.id}</td><td className="pr-2">{t.phase}</td><td className="pr-2">{t.population}</td><td className="pr-2">{t.start}</td><td className="pr-2">{t.status}{t.blindedNow ? ', blinded' : ''}</td><td className="pr-2">{t.blindedNow ? '—' : t.drug}</td><td className="pr-2">{t.blindedNow ? '—' : t.comparator}</td><td>{t.enrolled}</td></tr>)}</tbody></table>
       </section>}

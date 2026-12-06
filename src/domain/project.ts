@@ -46,7 +46,7 @@ export interface Project {
   /** Optional regions. Japan: periodic safety reports during re-examination; Canada: annual summary
    * reports (prepared, submitted on request); Brazil: RPBR on the dates ANVISA lists. */
   more?: {
-    jp?: { approval: string; reexamYears: number; anchor: string }
+    jp?: { approval: string; reexamYears: number; anchor: string; /** Survey materials not in Japanese: 3 months instead of 70 days. */ foreignData?: boolean }
     ca?: { firstSale: string; anchor: string }
     br?: { approval: string; months: number; firstDlp: string }
   }

@@ -34,7 +34,7 @@ export function DataView({ p }: { p: Project }) {
           {([['cases', `Cases (${cases.length})`], ['tab', 'Tabulation'], ['special', 'Special situations'], ['exposure', 'Exposure']] as const).map(([k, l]) => <button key={k} className={cn(btn, view === k && 'border-primary')} onClick={() => setView(k)}>{l}</button>)}
         </div>
       </section>
-      {view === 'cases' && <section className={cn(panel, 'overflow-x-auto')}>
+      {view === 'cases' && <section tabIndex={0} aria-label="Scrollable table" className={cn(panel, 'overflow-x-auto')}>
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground"><tr>{['Case', 'Received', 'Country', 'Source', 'PT', 'SOC', 'Serious', 'Outcome', 'Listed (US label)', '15-day Alert', 'Special'].map((h) => <th key={h} className="py-1 pr-2">{h}</th>)}</tr></thead>
           <tbody>{cases.slice(0, 250).map((c) => {
@@ -50,7 +50,7 @@ export function DataView({ p }: { p: Project }) {
         </table>
         {cases.length > 250 && <p className="mt-2 text-xs text-muted-foreground">Showing 250 of {cases.length}. Narrow the dates to see the rest.</p>}
       </section>}
-      {view === 'tab' && <section className={cn(panel, 'report overflow-x-auto')}>
+      {view === 'tab' && <section tabIndex={0} aria-label="Scrollable table" className={cn(panel, 'report overflow-x-auto')}>
         <div dangerouslySetInnerHTML={{ __html: tabHtml(tab) }} />
         <p className="mt-2 text-xs text-muted-foreground">{socTotals(tab).size} SOCs. Duplicates are removed; study cases are tabulated separately (PBRER 6.2, phase 3).</p>
       </section>}
@@ -77,9 +77,9 @@ function ExposureCalc({ from, to }: { from: string; to: string }) {
         {(['US', 'EU', 'IN'] as Region[]).map((g) => <label key={g} className="flex items-center gap-1 text-sm"><input type="checkbox" checked={regions.includes(g)} onChange={(ev) => setRegions((x) => (ev.target.checked ? [...x, g] : x.filter((y) => y !== g)))} />{g}</label>)}
         <L label="DDD (mg)" hint={`The recorded assumption is ${DDD_MG} mg.`}><input type="number" min={1} className={cn(field, 'w-24')} value={ddd} onChange={(ev) => setDdd(Number(ev.target.value))} /></L>
       </div>
-      <div className="report overflow-x-auto" dangerouslySetInnerHTML={{ __html: exposureHtml(e) }} />
+      <div tabIndex={0} aria-label="Exposure table" className="report overflow-x-auto" dangerouslySetInnerHTML={{ __html: exposureHtml(e) }} />
       <details className="text-xs"><summary className="cursor-pointer text-muted-foreground">Quarterly sales (units)</summary>
-        <div className="overflow-x-auto"><table className="mt-2"><thead><tr><th className="pr-3 text-left">Quarter</th>{(['US', 'EU', 'IN'] as Region[]).flatMap((r) => ['10', '25'].map((f) => <th key={r + f} className="pr-3 text-left">{r} {f} mg</th>))}</tr></thead>
+        <div className="overflow-x-auto" tabIndex={0}><table className="mt-2"><thead><tr><th className="pr-3 text-left">Quarter</th>{(['US', 'EU', 'IN'] as Region[]).flatMap((r) => ['10', '25'].map((f) => <th key={r + f} className="pr-3 text-left">{r} {f} mg</th>))}</tr></thead>
           <tbody>{quarters.map((q) => <tr key={q}><td className="pr-3">{q}</td>{(['US', 'EU', 'IN'] as Region[]).flatMap((r) => ['10', '25'].map((f) => <td key={r + f} className="pr-3">{(sales().find((s) => s.quarter === q && s.region === r && s.formulation === f)?.units ?? 0).toLocaleString('en-GB')}</td>))}</tr>)}</tbody></table></div>
       </details>
     </section>

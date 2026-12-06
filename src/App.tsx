@@ -180,15 +180,15 @@ function RefDocs({ p, setP }: { p: Project; setP: (f: (p: Project) => Project) =
     <section className={cn(panel, 'lg:col-span-2')}>
       <h2 className="mb-1 font-semibold">Reference documents</h2>
       <p className="mb-3 text-xs text-muted-foreground">The PBRER uses the CCDS in force at the start of its interval; the DSUR uses the RSI in effect at the start of its period in each region. A CCDS takes effect everywhere at once; an RSI edition takes effect region by region.</p>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Kind</th><th className="pr-2">Version</th><th className="pr-2">All regions</th><th className="pr-2">US</th><th className="pr-2">EU</th><th className="pr-2">India</th><th className="pr-2">Note</th><th /></tr></thead>
+          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Kind</th><th className="pr-2">Version</th><th className="pr-2">All regions</th><th className="pr-2">US</th><th className="pr-2">EU</th><th className="pr-2">India</th><th className="pr-2">Note</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {[...p.refs].sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind)).map((r) => (
               <tr key={r.id} className="border-t border-border">
                 <td className="py-1 pr-2">{r.kind}</td>
-                <td className="pr-2"><input className={cn(field, 'w-28')} value={r.version} onChange={(e) => upd(r.id, (x) => ({ ...x, version: e.target.value }))} /></td>
-                {(['ALL', 'US', 'EU', 'IN'] as const).map((k) => <td key={k} className="pr-2"><input type="date" className={field} value={r.effective[k] ?? ''} onChange={(e) => upd(r.id, (x) => ({ ...x, effective: { ...x.effective, [k]: e.target.value || undefined } }))} /></td>)}
+                <td className="pr-2"><input aria-label={`${r.kind} version`} className={cn(field, 'w-28')} value={r.version} onChange={(e) => upd(r.id, (x) => ({ ...x, version: e.target.value }))} /></td>
+                {(['ALL', 'US', 'EU', 'IN'] as const).map((k) => <td key={k} className="pr-2"><input aria-label={`${r.kind} ${r.version}: in effect from (${k === 'ALL' ? 'all regions' : k === 'IN' ? 'India' : k})`} type="date" className={field} value={r.effective[k] ?? ''} onChange={(e) => upd(r.id, (x) => ({ ...x, effective: { ...x.effective, [k]: e.target.value || undefined } }))} /></td>)}
                 <td className="pr-2 text-xs text-muted-foreground">{r.note}</td>
                 <td><button className="text-xs underline" onClick={() => setP((x) => ({ ...x, refs: x.refs.filter((y) => y.id !== r.id) }))}>Remove</button></td>
               </tr>
@@ -197,7 +197,7 @@ function RefDocs({ p, setP }: { p: Project; setP: (f: (p: Project) => Project) =
         </table>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select className={field} value={kind} onChange={(e) => setKind(e.target.value as RefKind)}>{kinds.map((k) => <option key={k}>{k}</option>)}</select>
+        <select aria-label="Kind of reference document to add" className={field} value={kind} onChange={(e) => setKind(e.target.value as RefKind)}>{kinds.map((k) => <option key={k}>{k}</option>)}</select>
         <button className={btn} onClick={() => setP((x) => ({ ...x, refs: [...x.refs, { id: `ref-${Date.now().toString(36)}`, kind, version: 'new', effective: kind === 'CCDS' ? { ALL: today() } : {}, note: 'Added by you.' }] }))}>Add a version</button>
       </div>
     </section>
@@ -211,9 +211,9 @@ function EurdList({ p, setP }: { p: Project; setP: (f: (p: Project) => Project) 
     <section className={panel}>
       <h2 className="font-semibold">EURD list (fictional), as published {long(EURD_PUBLISHED)}</h2>
       <p className="mb-3 text-xs text-muted-foreground">In the columns of the real list. The real list is legally binding, updated monthly, and an amendment applies 6 months after publication. Pick an entry to use it for the product.</p>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Active substance</th><th className="pr-2">Products</th><th className="pr-2">Procedure number</th><th className="pr-2">EU reference date</th><th className="pr-2">Frequency of PSUR submission</th><th className="pr-2">Amendment</th><th /></tr></thead>
+          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Active substance</th><th className="pr-2">Products</th><th className="pr-2">Procedure number</th><th className="pr-2">EU reference date</th><th className="pr-2">Frequency of PSUR submission</th><th className="pr-2">Amendment</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {EURD.map((e) => (
               <tr key={e.id} className={cn('border-t border-border align-top', p.eurdId === e.id && 'bg-secondary')}>
@@ -280,7 +280,7 @@ function Timeline({ p, reports, sel, setSel }: { p: Project; reports: Report[]; 
   const x = (d: string) => left + Math.max(0, Math.min(1, (Date.parse(d) - t0) / (t1 - t0))) * (W - left - 10)
   const years: string[] = []; for (let y = Number(p.window.from.slice(0, 4)); y <= Number(p.window.to.slice(0, 4)); y++) years.push(`${y}-01-01`)
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0}>
       <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[640px] w-full" role="img" aria-label="Timeline of report intervals and due dates by region">
         {years.map((d) => d >= p.window.from && <g key={d}><line x1={x(d)} x2={x(d)} y1={top - 6} y2={H - 6} className="stroke-lab-grid" /><text x={x(d) + 3} y={12} className="fill-lab-text-muted text-[10px]">{d.slice(0, 4)}</text></g>)}
         {lanes.map((l, i) => {
@@ -324,7 +324,7 @@ function Months({ reports, sel, setSel }: { reports: Report[]; sel: string | nul
 function ReportTable({ reports, sel, setSel, findings }: { reports: Report[]; sel: string | null; setSel: (s: string) => void; findings: Finding[] }) {
   const flagged = new Set(findings.filter((f) => f.severity !== 'low').map((f) => f.report))
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0}>
       <table className="w-full text-sm">
         <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">Region</th><th className="pr-2">Interval</th><th className="pr-2">DLP</th><th className="pr-2">Due</th><th className="pr-2">Reference</th><th>Status</th></tr></thead>
         <tbody>
@@ -427,9 +427,9 @@ function Missions({ rows, setRows, passed, pass }: { rows: Row[]; setRows: (f: (
         <button className={btnPrimary} disabled={!dlp || !due} onClick={() => { add({ type, dlp, due }); setDlp(''); setDue('') }}>Add</button>
         {M1.types.map((t) => <button key={t} className={btn} disabled={rows.filter((r) => r.type === t).length < 2} onClick={() => next(t)}>Repeat {TYPE_LABEL[t].split(' (')[0]}</button>)}
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">DLP</th><th className="pr-2">Due</th><th /></tr></thead>
+          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">DLP</th><th className="pr-2">Due</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {sorted.map((r) => (
               <tr key={r.id} className="border-t border-border">
@@ -468,11 +468,12 @@ function MoreRegions({ p, setP }: { p: Project; setP: (f: (p: Project) => Projec
       <div className="flex flex-col gap-3 text-sm">
         <div>
           <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={!!m.jp} onChange={(e) => put('jp', e.target.checked ? { approval: '2024-06-24', reexamYears: 8, anchor: ibd } : undefined)} />Japan: periodic safety reports during re-examination</label>
-          <p className="text-xs text-muted-foreground">Every 6 months for 2 years, then annually, until the re-examination period ends; due within 70 days; a PBRER may be attached (PMD Act Enforcement Regulations Article 63(3); MHLW notice of 17 May 2013). DLPs fall on a designated date, generally the IBD.</p>
+          <p className="text-xs text-muted-foreground">Every 6 months for 2 years, then annually, until the re-examination period ends; due within 70 days (3 months when the survey materials are not in Japanese); a PBRER may be attached (PMD Act Enforcement Regulations Article 63(3); MHLW notice of 17 May 2013). DLPs fall on a designated date, generally the IBD.</p>
           {m.jp && <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
             <L label="Japanese approval"><input type="date" className={field} value={m.jp.approval} onChange={(e) => put('jp', { ...m.jp, approval: e.target.value })} /></L>
             <L label="Re-examination (years)"><input type="number" min={4} max={10} className={field} value={m.jp.reexamYears} onChange={(e) => put('jp', { ...m.jp, reexamYears: Math.min(10, Math.max(1, Number(e.target.value) || 8)) })} /></L>
             <L label="Designated date for DLPs"><input type="date" className={field} value={m.jp.anchor} onChange={(e) => put('jp', { ...m.jp, anchor: e.target.value })} /></L>
+            <label className="flex items-start gap-2 text-xs sm:col-span-3"><input type="checkbox" className="mt-0.5" checked={!!m.jp.foreignData} onChange={(e) => put('jp', { ...m.jp, foreignData: e.target.checked })} /><span>The materials from the survey are not in Japanese (for example the attached PBRER is in English): the report is due within 3 months instead of 70 days. The notice says "the materials obtained from the survey"; confirm with PMDA which materials count.</span></label>
           </div>}
         </div>
         <div>

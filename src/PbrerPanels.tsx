@@ -39,7 +39,7 @@ export function PbrerPanels({ d, p, set, setP, who, locked }: { d: Draft; p: Pro
         <h3 className="text-sm font-semibold">Reference safety information and signals</h3>
         <label className="flex max-w-xs flex-col gap-1 text-xs">CCDS used as the reference (section 4)
           <select className={field} value={x.refVersion ?? ''} onChange={(e) => setX((xx) => ({ ...xx, refVersion: e.target.value || null }))}><option value="">—</option>{ccds.map((v) => <option key={v}>{v}</option>)}</select></label>
-        <div className="overflow-x-auto"><table className="w-full text-xs">
+        <div className="overflow-x-auto" tabIndex={0}><table className="w-full text-xs">
           <thead className="text-left text-muted-foreground"><tr><th className="py-1 pr-2">Signal</th><th className="pr-2">Term</th><th className="pr-2">Detected</th><th className="pr-2">Status at the DLP</th><th className="pr-2">Outcome</th><th>From</th></tr></thead>
           <tbody>{x.signals.map((s) => <tr key={s.id} className="border-t border-border"><td className="py-1 pr-2 font-mono">{s.id}</td><td className="pr-2">{s.term}{s.cases && <span className={s.casesFound === s.cases.length ? 'block text-[10px] text-lab-cdsco' : 'block text-[10px] text-lab-red'}>{s.casesFound} of {s.cases.length} cases confirmed here</span>}</td><td className="pr-2">{s.detectedOn}</td><td className="pr-2">{signalStatus(s, d.dlp)}</td><td className="pr-2">{s.outcome ?? 'under evaluation'}</td><td>{s.from}</td></tr>)}</tbody>
         </table></div>
@@ -53,7 +53,7 @@ export function PbrerPanels({ d, p, set, setP, who, locked }: { d: Draft; p: Pro
 
       <section className={cn(panel, 'flex flex-col gap-2')}>
         <h3 className="text-sm font-semibold">Risks and the RMP checklist</h3>
-        <div className="overflow-x-auto"><table className="w-full text-xs">
+        <div className="overflow-x-auto" tabIndex={0}><table className="w-full text-xs">
           <thead className="text-left text-muted-foreground"><tr><th className="py-1 pr-2">Safety concern</th><th className="pr-2">At the start</th><th className="pr-2">At the DLP</th><th>Linked signal</th></tr></thead>
           <tbody>{x.risks.map((r) => <tr key={r.id} className="border-t border-border"><td className="py-1 pr-2">{r.name}</td><td className="pr-2">{categoryAt(r, d.start)}</td><td className={cn('pr-2', categoryAt(r, d.start) !== categoryAt(r, d.dlp) && 'font-semibold text-lab-amber')}>{categoryAt(r, d.dlp)}</td><td>{r.signalId ?? '—'}</td></tr>)}</tbody>
         </table></div>
@@ -91,8 +91,8 @@ export function PbrerPanels({ d, p, set, setP, who, locked }: { d: Draft; p: Pro
       <section className={cn(panel, 'flex flex-col gap-2')}>
         <h3 className="text-sm font-semibold">Benefit-risk (section 18)</h3>
         <label className="flex max-w-xs flex-col gap-1 text-xs">Method<select className={field} value={x.br.method} onChange={(e) => setX((xx) => ({ ...xx, br: { ...xx.br, method: e.target.value as Method } }))}><option value="">—</option>{METHODS.map((m) => <option key={m}>{m}</option>)}</select></label>
-        <div className="overflow-x-auto"><table className="w-full text-xs">
-          <thead className="text-left text-muted-foreground"><tr><th className="py-1 pr-2">Effect</th><th className="pr-2">Kind</th><th className="pr-2">Result</th><th className="pr-2">Uncertainty</th><th className="pr-2">Importance</th><th /></tr></thead>
+        <div className="overflow-x-auto" tabIndex={0}><table className="w-full text-xs">
+          <thead className="text-left text-muted-foreground"><tr><th className="py-1 pr-2">Effect</th><th className="pr-2">Kind</th><th className="pr-2">Result</th><th className="pr-2">Uncertainty</th><th className="pr-2">Importance</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{x.br.effects.map((e, i) => (
             <tr key={e.id} className="border-t border-border align-top">
               <td className="py-1 pr-2"><input className={cn(field, 'w-48 text-xs')} value={e.effect} onChange={(ev) => effect(i, (r) => ({ ...r, effect: ev.target.value }))} /></td>

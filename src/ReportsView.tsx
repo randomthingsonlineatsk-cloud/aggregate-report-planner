@@ -28,9 +28,9 @@ export function ReportsView({ p, setP, expected, drafts, setDrafts, who, author 
     <section className={panel}>
       <h2 className="mb-1 font-semibold">Reports: {p.product.brand}</h2>
       <p className="mb-3 text-xs text-muted-foreground">From the calendar. The database runs to {dataEnd()} and grows by itself: each time the app opens it adds the cases received up to the end of the last full month, so a report becomes writable once its data lock point has passed and that month has ended. One DSUR serves both the US IND annual report and the EU annual safety report.</p>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">Interval</th><th className="pr-2">Due</th><th className="pr-2">Draft</th><th /></tr></thead>
+          <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">Interval</th><th className="pr-2">Due</th><th className="pr-2">Draft</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{list.map((r) => {
             const k = draftKey(p, r), dr = drafts[k]
             return (
@@ -128,7 +128,7 @@ function SnapshotEditor({ d, set }: { d: Draft; set: (f: (d: Draft) => Draft) =>
   const n = (v: number, f: (n: number) => void) => <input type="number" className={cn(field, 'w-16 px-1 py-0.5 text-xs')} value={v} onChange={(e) => f(Number(e.target.value))} />
   return (
     <div className="flex flex-col gap-4">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0}>
         <table className="text-xs"><thead className="text-left text-muted-foreground"><tr><th className="pr-2">PT</th><th className="pr-2">Int. serious</th><th className="pr-2">Int. non-serious</th><th className="pr-2">Cum. serious</th><th>Cum. non-serious</th></tr></thead>
           <tbody>{d.tab.rows.map((r, i) => <tr key={r.pt}><td className="pr-2">{r.pt}</td><td className="pr-2">{n(r.intS, (v) => cell(i, 'intS', v))}</td><td className="pr-2">{n(r.intN, (v) => cell(i, 'intN', v))}</td><td className="pr-2">{n(r.cumS, (v) => cell(i, 'cumS', v))}</td><td>{n(r.cumN, (v) => cell(i, 'cumN', v))}</td></tr>)}
             <tr className="font-semibold"><td className="pr-2">Total</td><td className="pr-2">{n(d.tab.total.intS, (v) => tot('intS', v))}</td><td className="pr-2">{n(d.tab.total.intN, (v) => tot('intN', v))}</td><td className="pr-2">{n(d.tab.total.cumS, (v) => tot('cumS', v))}</td><td>{n(d.tab.total.cumN, (v) => tot('cumN', v))}</td></tr></tbody></table>
