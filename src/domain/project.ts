@@ -37,6 +37,8 @@ export interface Project {
   compliance?: import('./compliance').Compliance
   /** Explanations for cross-report differences, by finding key. */
   xr?: Record<string, string>
+  /** Letters from regulators about submitted reports, and the replies. */
+  requests?: import('./requests').Request[]
   /** Optional regions. Japan: periodic safety reports during re-examination; Canada: annual summary
    * reports (prepared, submitted on request); Brazil: RPBR on the dates ANVISA lists. */
   more?: {

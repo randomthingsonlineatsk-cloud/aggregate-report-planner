@@ -4,6 +4,7 @@ import { TYPE_LABEL, type Report } from './domain/calendar'
 import type { Project } from './domain/project'
 import { CAUSES, checkCompliance, CMP_RULES, dashboard, daysLate, emptyCompliance, emptyLate, outcome, practiceHistory, type Cause, type LateRecord } from './domain/compliance'
 import { TEAM } from './domain/timeline'
+import { RequestsPanel } from './RequestsPanel'
 import { btn, field, panel } from './ui'
 import { cn } from './lib/utils'
 
@@ -48,6 +49,7 @@ export function ComplianceView({ p, setP, reports }: { p: Project; setP: (f: (p:
         {findings.length ? <ul className="flex flex-col gap-1 text-xs">{findings.map((f, i) => <li key={i} className={cn('rounded px-2 py-1', sevCls(f.severity))}><b>{f.rule}</b> {f.message}</li>)}</ul> : <p className="text-sm text-lab-cdsco">{d.all.due ? 'Every report in the period was on time, or every miss has its root cause and CAPA.' : 'No reports were due in this period.'}</p>}
       </section>
 
+      <RequestsPanel p={p} setP={setP} reports={reports} />
       {d.missed.map((r) => {
         const l = c.late[r.id] ?? emptyLate(), o = outcome(r, now)
         return (

@@ -154,6 +154,12 @@ Workbench and IB editions from the Protocol Builder.
   sent only on request; Food and Drug Regulations C.01.018 and Health Canada's guidance), and
   Brazil's RPBR on the ANVISA list's dates (70 or 90 days; RDC 406/2020 and IN 63/2020). They join the
   calendar, the checks, the production plan and the compliance dashboard.
+- **Requests from regulators** (Compliance tab): fictional letters about submitted reports, such as an
+  FDA information request on a PADER or a DSUR, a PRAC Rapporteur's request for a cumulative review
+  during the PSUSA, a CDSCO query on an India PSUR, or a Health Canada request for an annual summary
+  report under C.01.018(5). The answers are computed from the same data, so each reply is checked:
+  on time, every question answered, each number right, each answer sourced, and approved by someone
+  other than its author (RFI-01 to RFI-05).
 
 ## Sources
 
