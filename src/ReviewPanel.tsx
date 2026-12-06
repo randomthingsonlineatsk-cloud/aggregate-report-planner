@@ -3,6 +3,9 @@ import type { Project } from './domain/project'
 import { checkDraft, sectionsFor, type Draft } from './domain/reports'
 import { changedSections, diffWords, findingKey, isEuPsur, reopen, reviewOf, ROLES, saveVersion, sendForReview, signOff, signoffBlocks, withReview, type Comment, type Role } from './domain/review'
 import { btn, btnPrimary, field, panel } from './ui'
+import { auditOf, logEvent } from './domain/audit'
+import { makeSignature } from './domain/signatures'
+import { AuditPanel, SignPanel } from './SignPanel'
 import { cn } from './lib/utils'
 
 /** Review, versions and sign-off for one report (rule REV-01). */
@@ -15,6 +18,9 @@ export function ReviewPanel({ d, p, set, author }: { d: Draft; p: Project; set: 
   const [note, setNote] = useState('')
   const [cmp, setCmp] = useState<[number, number] | null>(null)
   const signed = r.stage === 'signed off'
+  const [signing, setSigning] = useState<null | 'author' | 'approve'>(null)
+  const [why, setWhy] = useState('')
+  const fail = (who: string, msg: string) => set((x) => logEvent(x, { user: who, action: 'sign-failed', target: 'signature', before: '', after: msg, reason: '' }))
   const va = cmp ? r.versions.find((v) => v.n === cmp[0]) : null, vb = cmp ? (cmp[1] === 0 ? { n: 0, savedUtc: '', by: '', note: 'current text', sections: d.sections, facts: d.facts } : r.versions.find((v) => v.n === cmp[1])) : null
   return (
     <section className={cn(panel, 'flex flex-col gap-3')}>
@@ -36,11 +42,23 @@ export function ReviewPanel({ d, p, set, author }: { d: Draft; p: Project; set: 
         {!signed && <>
           <input className={cn(field, 'w-56')} placeholder="Version note" value={note} onChange={(e) => setNote(e.target.value)} />
           <button className={btn} onClick={() => { set((x) => saveVersion(withReview(x, { ...reviewOf(x), author: reviewOf(x).author || author }), r.author || 'author', note || 'Saved')); setNote('') }}>Save a version</button>
-          {r.stage === 'draft' && <button className={btn} onClick={() => set((x) => sendForReview(withReview(x, { ...reviewOf(x), author: reviewOf(x).author || author })))}>Send for review</button>}
-          <button className={btnPrimary} disabled={blocks.length > 0} onClick={() => set((x) => signOff(withReview(x, { ...reviewOf(x), author: reviewOf(x).author || author }), p))}>Sign off</button>
+          {r.stage === 'draft' && <button className={btn} disabled={!r.author.trim()} title={r.author.trim() ? '' : 'Name the author first'} onClick={() => setSigning('author')}>Sign and send for review</button>}
+          <button className={btnPrimary} disabled={blocks.length > 0} onClick={() => setSigning('approve')}>Sign off</button>
         </>}
-        {signed && <button className={btn} onClick={() => { if (confirm('Reopen the report? The sign-off is withdrawn; versions and comments stay.')) set((x) => reopen(x)) }}>Reopen</button>}
+        {signed && <>
+          <input className={cn(field, 'w-64')} placeholder="Reason for reopening (required)" value={why} onChange={(e) => setWhy(e.target.value)} />
+          <button className={btn} disabled={!why.trim()} onClick={() => { if (confirm('Reopen the report? The sign-off is withdrawn; versions, comments and the audit trail stay.')) { set((x) => reopen(x, r.author || 'author', why.trim())); setWhy('') } }}>Reopen</button>
+        </>}
       </div>
+      {signing === 'author' && <SignPanel signer={r.author} meaning="Authorship" title={d.title} cancel={() => setSigning(null)} onFailed={(m) => fail(r.author, m)}
+        onSigned={(method) => { set((x) => { const y = withReview(x, { ...reviewOf(x), author: reviewOf(x).author || author }); return sendForReview(y, makeSignature(y, r.author, 'Authorship', 0, method)) }); setSigning(null) }} />}
+      {signing === 'approve' && <SignPanel signer={r.reviewer} meaning="Approval" title={d.title} cancel={() => setSigning(null)} onFailed={(m) => fail(r.reviewer, m)}
+        onSigned={(method) => { set((x) => { const y = withReview(x, { ...reviewOf(x), author: reviewOf(x).author || author }); return signOff(y, p, undefined, makeSignature(y, r.reviewer, 'Approval', 0, method)) }); setSigning(null) }} />}
+      {r.stage === 'in review' && <label className="flex flex-col gap-1 rounded-md border border-lab-amber p-2 text-xs">
+        <span><b>Reason for change.</b> The report is in review, so the text and figures are locked. To change them, give the reason first; it is recorded with every change in the audit trail until you change it.</span>
+        <input className={field} placeholder="e.g. Reviewer comment on section 7: deaths recounted" value={auditOf(d).reason} onChange={(e) => set((x) => ({ ...x, audit: { ...auditOf(x), reason: e.target.value } }))} />
+      </label>}
+      <AuditPanel d={d} />
       <details className="text-xs">
         <summary className="cursor-pointer">Versions ({r.versions.length}) and comparison</summary>
         <ul className="mt-2 flex flex-col gap-1">{[...r.versions].reverse().map((v) => <li key={v.n} className="flex flex-wrap items-center gap-2"><b>v{v.n}</b> {v.savedUtc.slice(0, 16).replace('T', ' ')} · {v.by} · {v.note}

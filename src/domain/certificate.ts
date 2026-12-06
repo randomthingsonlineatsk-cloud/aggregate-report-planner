@@ -5,6 +5,9 @@ import { LESSONS, QUESTIONS } from './learn'
 import type { Project } from './project'
 import { documentHtml, checkDraft, type Draft } from './reports'
 import { reviewOf } from './review'
+import { hash } from './hash'
+import { auditOf, contentHash, verifyChain } from './audit'
+import { sigValid } from './signatures'
 
 export const PASSPORT_KIND = 'pharmolecule/passport-record' as const
 export const PASSPORT_PAGE = 'https://randomthingsonlineatsk-cloud.github.io/pharmolecule/passport.html'
@@ -13,13 +16,7 @@ export const APP_NAME = 'Aggregate Report Planner'
 export const APP_URL = 'https://randomthingsonlineatsk-cloud.github.io/aggregate-report-planner/'
 const NOTICE = 'Portfolio certificate from a training app. Not an accreditation.'
 
-export function hash(str: string, seed = 0): string {
-  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed
-  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677) }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0')
-}
+export { hash }
 
 export const MISSION_IDS = ['M1', 'P1', 'P2', 'B1', 'B2', 'D1']
 export const MISSION_TITLES: Record<string, string> = {
@@ -91,6 +88,8 @@ export function reportFile(d: Draft, p: Project) {
     product: { brand: p.product.brand, inn: p.product.inn, code: p.product.code, holder: p.product.holder },
     findings: { high: f.filter((x) => x.severity === 'high').length, medium: f.filter((x) => x.severity === 'medium').length },
     review: { stage: r.stage, author: r.author, reviewer: r.reviewer, role: r.role, signoff: r.signoff, versions: r.versions.length, openComments: r.comments.filter((c) => !c.resolved).length },
+    audit: { entries: auditOf(d).entries.length, intact: verifyChain(auditOf(d).entries).ok, lastHash: auditOf(d).entries.at(-1)?.hash ?? null, contentHash: contentHash(d),
+      signatures: (r.signatures ?? []).map((s) => ({ by: s.by, meaning: s.meaning, utc: s.utc, version: s.version, method: s.method, valid: sigValid(d, s) })) },
     facts: d.facts,
     ectd: { ...place, title: d.title.replace(/\s*\(draft for mission \w+\)/, ''), fileName: `${p.product.brand.toLowerCase()}-${kind.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${d.dlp}.pdf` },
     html: documentHtml(d, p),

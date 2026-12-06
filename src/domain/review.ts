@@ -4,6 +4,8 @@
 // by the EU QPPV, who is responsible for pharmacovigilance in the EEA (GVP Module I).
 import type { Project } from './project'
 import { checkDraft, sectionsFor, type Draft, type NumFinding } from './reports'
+import { auditOf, logEvent, verifyChain } from './audit'
+import type { Signature } from './signatures'
 
 export type Role = 'Medical reviewer' | 'Safety physician' | 'EU QPPV'
 export const ROLES: Role[] = ['Medical reviewer', 'Safety physician', 'EU QPPV']
@@ -12,7 +14,9 @@ export interface Version { n: number; savedUtc: string; by: string; note: string
 export interface Review {
   author: string; reviewer: string; role: Role; stage: 'draft' | 'in review' | 'signed off'
   comments: Comment[]; versions: Version[]; reasons: Record<string, string>
-  signoff: { by: string; role: Role; date: string; version: number; medium: number } | null
+  signoff: { by: string; role: Role; date: string; version: number; medium: number; signature?: Signature } | null
+  /** Electronic signatures given on this report (Part 11 style), newest last. */
+  signatures?: Signature[]
 }
 
 export const emptyReview = (author = ''): Review => ({ author, reviewer: '', role: 'Medical reviewer', stage: 'draft', comments: [], versions: [], reasons: {}, signoff: null })
@@ -43,27 +47,36 @@ export function signoffBlocks(d: Draft, p: Project): NumFinding[] {
   if (isEuPsur(d) && r.role !== 'EU QPPV') out.push({ rule: 'REV-01', severity: 'high', source: 'sign-off', message: 'An EU PSUR is signed off by the EU QPPV.' })
   const open = r.comments.filter((c) => !c.resolved)
   if (open.length) out.push({ rule: 'REV-01', severity: 'high', source: 'sign-off', message: `${open.length} review comment${open.length === 1 ? '' : 's'} still open.` })
+  const chain = verifyChain(auditOf(d).entries)
+  if (!chain.ok) out.push({ rule: 'AUD-01', severity: 'high', source: 'audit trail', message: `The audit trail is broken at entry ${chain.brokenAt}: an entry was changed or removed after it was recorded.` })
   if (r.stage === 'draft') out.push({ rule: 'REV-01', severity: 'high', source: 'sign-off', message: 'Send the report for review first: that saves the version the reviewer reads.' })
   return out
 }
 
-export function sendForReview(d: Draft): Draft {
+const signed = (d: Draft, sig?: Signature) => (sig ? logEvent(withReview(d, { ...reviewOf(d), signatures: [...(reviewOf(d).signatures ?? []), sig] }), { user: sig.by, action: 'sign', target: `version ${sig.version}`, before: '', after: `${sig.meaning} (${sig.method})`, reason: '' }) : d)
+
+/** Send for review; with the author's signature (meaning Authorship) when given. */
+export function sendForReview(d: Draft, sig?: Signature): Draft {
   const v = saveVersion(d, reviewOf(d).author || 'author', 'Sent for review')
-  return withReview(v, { ...reviewOf(v), stage: 'in review' })
+  const s = withReview(v, { ...reviewOf(v), stage: 'in review' })
+  return signed(s, sig && { ...sig, version: reviewOf(s).versions.at(-1)!.n })
 }
 
-export function signOff(d: Draft, p: Project, date = new Date().toISOString().slice(0, 10)): Draft {
+/** Sign off; with the reviewer's signature (meaning Approval) when given. */
+export function signOff(d: Draft, p: Project, date = new Date().toISOString().slice(0, 10), sig?: Signature): Draft {
   if (signoffBlocks(d, p).length) throw new Error('Sign-off is blocked: see the REV-01 findings.')
   const r = reviewOf(d)
   const medium = checkDraft(d, p).filter((x) => x.severity === 'medium').length
   const v = saveVersion(d, r.reviewer, `Signed off by ${r.reviewer} (${r.role})`)
-  const rv = reviewOf(v)
-  return { ...withReview(v, { ...rv, stage: 'signed off', signoff: { by: r.reviewer, role: r.role, date, version: rv.versions.at(-1)!.n, medium } }), status: 'final' }
+  const rv = reviewOf(v), n = rv.versions.at(-1)!.n
+  const s = sig && { ...sig, version: n }
+  return { ...signed(withReview(v, { ...rv, stage: 'signed off', signoff: { by: r.reviewer, role: r.role, date, version: n, medium, signature: s } }), s), status: 'final' }
 }
 
-export function reopen(d: Draft): Draft {
+export function reopen(d: Draft, by = 'author', reason = ''): Draft {
   const r = reviewOf(d)
-  return { ...withReview(d, { ...r, stage: 'draft', signoff: null }), status: 'draft' }
+  const x = { ...withReview(d, { ...r, stage: 'draft' as const, signoff: null }), status: 'draft' as const }
+  return logEvent(x, { user: by, action: 'reopen', target: 'report', before: 'signed off', after: 'draft', reason })
 }
 
 /** Word-level differences between two texts: runs of [kind, text], kind '=' same, '+' added, '-' removed. */

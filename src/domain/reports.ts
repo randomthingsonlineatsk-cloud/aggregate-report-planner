@@ -1,3 +1,4 @@
+import { manifestation, sigValid } from './signatures'
 // Report builders for the PADER (21 CFR 314.80(c)(2)(ii)) and the India PSUR (NDCT Rules 2019, Fifth
 // Schedule), and the number and content rules NUM-01 to NUM-07, CON-01 and CON-02.
 //
@@ -25,6 +26,7 @@ export interface Draft {
   ds?: DsurPart
   /** Review, versions and sign-off. */
   review?: import('./review').Review
+  audit?: import('./audit').Audit
 }
 
 /** The sections a draft carries (the PBRER keeps the regional part of its own region). */
@@ -188,6 +190,12 @@ export function sectionHtml(d: Draft, p: Project, text: string): string {
 /** A section as plain text, for the checks. */
 export const sectionText = (d: Draft, p: Project, id: string) => sectionHtml(d, p, d.sections[id] ?? '').replace(/<table[\s\S]*?<\/table>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
+/** Electronic signatures that still apply to this content, as 21 CFR 11.50 asks them to be shown. */
+function signatureBlock(d: Draft) {
+  const sigs = (d.review?.signatures ?? []).filter((s) => sigValid(d, s))
+  return sigs.length ? `<h2>Electronic signatures</h2>${sigs.map((s) => `<p>${esc(manifestation(s))}</p>`).join('')}` : ''
+}
+
 export function documentHtml(d: Draft, p: Project): string {
   const body = sectionsFor(d).map((s) => `<h2>${esc(s.title)}</h2>${sectionHtml(d, p, d.sections[s.id] ?? '')}`).join('\n')
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>
@@ -196,7 +204,7 @@ h1{font-size:16pt}h2{font-size:12.5pt;margin-top:18pt;border-bottom:1px solid #9
 table{border-collapse:collapse;width:100%;font-size:9pt;margin:6pt 0}th,td{border:1px solid #999;padding:2pt 4pt;text-align:left;vertical-align:top}
 caption{font-weight:bold;text-align:left;padding:2pt 0}.soc td{font-weight:bold;background:#eee}.total td{font-weight:bold}.cap{font-size:8.5pt;color:#444}
 .note{font-size:9pt;color:#444;border:1px solid #bbb;padding:4pt}
-</style></head><body><p class="note">Training only. Fictional product and cases (SMD, not MedDRA). Made with the Aggregate Report Planner by Khan Gulrez Shagufa Fazal Ahmed. User ${esc(d.userId)}${d.classId ? `, class ${esc(d.classId)}` : ''}.</p><h1>${esc(d.title)}</h1><p>Status: ${d.status}. Dictionary: ${esc(d.dictionary)}.</p>${body}</body></html>`
+</style></head><body><p class="note">Training only. Fictional product and cases (SMD, not MedDRA). Made with the Aggregate Report Planner by Khan Gulrez Shagufa Fazal Ahmed. User ${esc(d.userId)}${d.classId ? `, class ${esc(d.classId)}` : ''}.</p><h1>${esc(d.title)}</h1><p>Status: ${d.status}. Dictionary: ${esc(d.dictionary)}.</p>${body}${signatureBlock(d)}</body></html>`
 }
 
 // ---- rules ----------------------------------------------------------------------------------

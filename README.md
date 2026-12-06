@@ -129,6 +129,15 @@ Workbench and IB editions from the Protocol Builder.
   signatory (the EU QPPV for an EU PSUR), a reviewer checking their own draft, owners on leave or with
   more than two steps at once, and too little buffer. The DSUR and the EU annual safety report are
   produced once.
+- **Audit trail and electronic signatures** (Reports, Review and sign-off): every change to a report
+  is recorded with who, when (UTC), the old and new value and, once it is in review, a reason for
+  change (21 CFR 11.10(e); EU GMP Annex 11, section 9). Entries are hash-chained, so one changed
+  afterwards breaks the chain (AUD-01, which blocks sign-off). Sending for review and signing off take
+  an electronic signature with a printed name, date and time and meaning (Authorship, Approval; 11.50),
+  linked to the signed content by a hash (11.70), with user ID and password the first time in a
+  session and the password after that (11.200), and signing locked after three failures (11.300).
+  Signatures show in the printed report and in the report file. A training model: passwords are hashed
+  (PBKDF2) and kept in this browser only.
 
 ## Sources
 

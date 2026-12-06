@@ -1,3 +1,4 @@
+import { auditOf, needsReason, record } from './domain/audit'
 import { useMemo, useState } from 'react'
 import { TYPE_LABEL, type Report } from './domain/calendar'
 import type { Project } from './domain/project'
@@ -34,7 +35,7 @@ export function ReportsView({ p, setP, expected, drafts, setDrafts, who, author 
               <tr key={k} className="border-t border-border">
                 <td className="py-1 pr-2">{r.type === 'DSUR' && expected.some((x) => x.type === 'ASR' && x.dlp === r.dlp) ? 'DSUR (US IND annual report and EU annual safety report)' : TYPE_LABEL[r.type]}</td><td className="pr-2 whitespace-nowrap">{r.start} to {r.dlp}</td><td className="pr-2">{r.due}</td>
                 <td className="pr-2 text-xs">{dr ? `${reviewOf(dr).stage}${reviewOf(dr).signoff ? ` by ${reviewOf(dr).signoff!.by}` : `, ${checkDraft(dr, p).filter((f) => f.severity === 'high').length} high findings`}` : '—'}</td>
-                <td>{r.dlp > dataEnd() ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(k)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [k]: buildDraft(r, p, who) })); setOpen(k) }}>Start</button>}</td>
+                <td>{r.dlp > dataEnd() ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(k)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [k]: record(undefined, buildDraft(r, p, who), author || 'author') })); setOpen(k) }}>Start</button>}</td>
               </tr>
             )
           })}</tbody>
@@ -44,14 +45,17 @@ export function ReportsView({ p, setP, expected, drafts, setDrafts, who, author 
   )
 }
 
-export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who, author = '' }: { d: Draft; p: Project; set: (f: (d: Draft) => Draft) => void; close?: () => void; remove?: () => void; hideFill?: boolean; setP?: (f: (p: Project) => Project) => void; who?: Who; author?: string }) {
+export function DraftEditor({ d, p, set: setRaw, close, remove, hideFill, setP, who, author = '' }: { d: Draft; p: Project; set: (f: (d: Draft) => Draft) => void; close?: () => void; remove?: () => void; hideFill?: boolean; setP?: (f: (p: Project) => Project) => void; who?: Who; author?: string }) {
   const findings = useMemo(() => checkDraft(d, p), [d, p])
   const [editTables, setEditTables] = useState(false)
   const [preview, setPreview] = useState<Record<string, boolean>>({})
   const fieldKeys = ['product', 'holder', 'start', 'dlp', 'dictionary', ...FACTS[d.type].map((f) => f.key), ...(d.type === 'IN-PSUR' ? ['usApproval', 'euApproval', 'indiaApproval', 'insertVersion'] : []), ...(d.type === 'DSUR' ? ['dibd', 'indication', 'approvalStatus', 'rsiAtStart', 'rsiChanges', 'rsiEu', 'marketingExposure', 'marketingFindings'] : []), ...(d.type === 'PBRER' ? ['ibd', 'formulations', 'indication', 'refVersion', 'refChanges', 'brMethod', 'literatureScreened', 'literatureIncluded', 'usIcsrs', 'usLabelChanges', 'usLabelAtDlp', 'usApproval', 'euApproval', 'indiaApproval'] : [])]
   const tablesFor = d.type === 'DSUR' ? ['inventory', 'devExposure', 'sars', 'tabulation', 'deaths', 'dropouts', 'usStudyInfo', 'euSars'] : d.type === 'PADER' ? ['tabulation', 'alerts', 'index'] : d.type === 'PBRER' ? ['tabulation', 'exposure', 'studyExposure', 'studySaes', 'signals', 'risks', 'rmp', 'literature', 'benefits', 'effects', 'usIcsrs'] : ['tabulation', 'exposure', 'listing']
   const print = () => { const w = window.open('', '_blank'); if (!w) return; w.document.write(documentHtml(d, p)); w.document.close(); w.focus(); setTimeout(() => w.print(), 300) }
-  const locked = d.status === 'final'
+  const editor = reviewOf(d).author || author || 'author'
+  const set = (f: (d: Draft) => Draft) => setRaw((x) => record(x, f(x), editor))
+  const needWhy = needsReason(d) && !auditOf(d).reason.trim()
+  const locked = d.status === 'final' || needWhy
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-4">
@@ -63,7 +67,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who, aut
               <button className={btn} onClick={() => download(`${d.title.replace(/[^A-Za-z0-9]+/g, '-')}.doc`, documentHtml(d, p), 'application/msword')}>Word</button>
               <button className={btn} onClick={print}>Print or PDF</button>
               <button className={btn} title="For the eCTD Dossier Builder (Sequences, Import aggregate report) and the pharmolecule journey" onClick={() => download(`${d.title.replace(/[^A-Za-z0-9]+/g, '-')}.report.json`, JSON.stringify(reportFile(d, p), null, 2))}>Report file</button>
-              {locked && <span className="self-center text-xs text-lab-cdsco">Signed off: reopen it in Review and sign-off to edit.</span>}
+              {d.status === 'final' && <span className="self-center text-xs text-lab-cdsco">Signed off: reopen it in Review and sign-off to edit.</span>}{needWhy && <span className="self-center text-xs text-lab-amber">In review: give a reason for change in Review and sign-off to edit.</span>}
               {remove && <button className={btn} onClick={remove}>Delete</button>}
             </div>
           </div>
