@@ -6,7 +6,7 @@ import { emptyB2, type B2Answer, type Row } from './missions'
 import type { Draft } from './reports'
 
 export interface Who { userId: string; classId: string | null }
-export interface State { project: Project; m1: Row[]; quiz: Record<string, number>; missionsPassed: string[]; drafts: Record<string, Draft>; p2: Draft | null; b2: B2Answer; /** Products not on screen, by product code. */ projects: Record<string, Project>; d1: Draft | null; learner: { name: string }; /** Free practice on trial cases from the other apps. */ practice: Practice | null }
+export interface State { project: Project; m1: Row[]; quiz: Record<string, number>; missionsPassed: string[]; drafts: Record<string, Draft>; p2: Draft | null; b2: B2Answer; /** Products not on screen, by product code. */ projects: Record<string, Project>; d1: Draft | null; learner: { name: string }; /** Free practice on trial cases from the other apps. */ practice: Practice | null; /** Replayable calendar practice on a generated product. */ drill?: { seed: number; rows: Row[]; revealed: boolean } | null }
 
 const DB = 'aggregate-report-planner', STORE = 'kv', KEY = 'state'
 
@@ -65,7 +65,7 @@ export function parseFile(text: string, w: Who): State {
   const base = emptyState(w)
   return {
     project: { ...base.project, ...p, overrides: p.overrides ?? {}, userId: p.userId ?? w.userId, classId: p.classId ?? w.classId },
-    m1: Array.isArray(j.m1) ? (j.m1 as Row[]) : [], drafts: (j.drafts as Record<string, Draft>) ?? {}, p2: (j.p2 as Draft) ?? null, b2: (j.b2 as B2Answer) ?? emptyB2(), projects: (j.projects as Record<string, Project>) ?? {}, d1: (j.d1 as Draft) ?? null, learner: (j.learner as { name: string }) ?? { name: '' }, practice: (j.practice as Practice) ?? null, quiz: (j.quiz as Record<string, number>) ?? {}, missionsPassed: Array.isArray(j.missionsPassed) ? (j.missionsPassed as string[]) : [],
+    m1: Array.isArray(j.m1) ? (j.m1 as Row[]) : [], drafts: (j.drafts as Record<string, Draft>) ?? {}, p2: (j.p2 as Draft) ?? null, b2: (j.b2 as B2Answer) ?? emptyB2(), projects: (j.projects as Record<string, Project>) ?? {}, d1: (j.d1 as Draft) ?? null, learner: (j.learner as { name: string }) ?? { name: '' }, practice: (j.practice as Practice) ?? null, drill: (j.drill as State['drill']) ?? null, quiz: (j.quiz as Record<string, number>) ?? {}, missionsPassed: Array.isArray(j.missionsPassed) ? (j.missionsPassed as string[]) : [],
   }
 }
 

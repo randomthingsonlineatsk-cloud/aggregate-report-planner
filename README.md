@@ -172,6 +172,10 @@ Workbench and IB editions from the Protocol Builder.
   reply to a regulator, the next report due. You point to the record; at the closing meeting you see
   which you found and the findings, graded critical, major or minor, with a downloadable inspection
   report.
+- **A new product every time** (Missions tab, practice): mission M1 replayed on a generated fictional
+  product with random birth dates and regions, its own EURD entry and one or two surprises (a US
+  waiver with a gap to bridge, an EURD frequency change, an India extension, Japan, Canada or Brazil),
+  scored against the planner's own calendar, with the answer and its reasons on request.
 
 ## Sources
 

@@ -20,6 +20,7 @@ import { ProductionView } from './ProductionView'
 import { ComplianceView } from './ComplianceView'
 import { BridgePanel } from './BridgePanel'
 import { InspectionView } from './InspectionView'
+import { RandomDrill } from './RandomDrill'
 import { draftKey } from './domain/reports'
 import { PracticeCases } from './PracticeCases'
 import { TrialDataView } from './TrialDataView'
@@ -85,6 +86,7 @@ export default function App() {
           <MissionsP2 p={projectOf(state, 'HRP-4417', me)} state={state} setState={setState} who={me} goReports={() => setTab('reports')} />
           <MissionsP3 p={projectOf(state, 'HRP-4417', me)} state={state} setState={setState} goReports={() => setTab('reports')} />
           <MissionsP4 p={projectOf(state, 'GLV-12', me)} state={state} setState={setState} who={me} />
+          <RandomDrill state={state} setState={setState} />
         </div>}
         {tab === 'timeline' && <ProductionView p={p} setP={setP} reports={actual} />}
         {tab === 'compliance' && <ComplianceView p={p} setP={setP} reports={actual} />}

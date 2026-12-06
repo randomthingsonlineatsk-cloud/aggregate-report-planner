@@ -41,6 +41,8 @@ export interface Project {
   requests?: import('./requests').Request[]
   /** The inspection simulation: answers picked, and whether the closing meeting has happened. */
   inspection?: { picks: Record<string, string>; closed: boolean; started: string }
+  /** An EURD entry that is not on the built-in list (used by generated practice products). */
+  eurdCustom?: import('./eurd').EurdEntry
   /** Optional regions. Japan: periodic safety reports during re-examination; Canada: annual summary
    * reports (prepared, submitted on request); Brazil: RPBR on the dates ANVISA lists. */
   more?: {

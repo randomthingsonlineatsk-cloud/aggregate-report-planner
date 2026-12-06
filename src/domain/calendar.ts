@@ -114,7 +114,7 @@ export function generate(p: Project): Report[] {
     } else out.push(...paders)
   }
   // EU PSUR from the EURD list.
-  const e = eurdById(p.eurdId)
+  const e = p.eurdCustom ?? eurdById(p.eurdId)
   if (e && d.euApproval) {
     eurdDlps(e, until).forEach((x, i) => {
       if (x.dlp < d.euApproval) return
