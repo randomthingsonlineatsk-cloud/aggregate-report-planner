@@ -180,6 +180,10 @@ Workbench and IB editions from the Protocol Builder.
   waiver and its gap option, or add Japan, Canada or Brazil on a copy of the project, and see every
   report in the window that moves, appears or disappears, the checks that appear or go away, then
   apply it or discard it.
+- **Case chain** (pharmolecule hub, chain.html): the report file now lists the signals the report
+  evaluates, so the hub can follow one signal from the PV Intake & Triage Console and the Signal
+  Detection Lab, through the signed-off PSUR here, to the Labelling Workbench's label change and the
+  eCTD Dossier Builder's dossier.
 
 ## Sources
 
