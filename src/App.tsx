@@ -16,11 +16,12 @@ import { MissionsP3 } from './MissionsP3'
 import { MissionsP4 } from './MissionsP4'
 import { Progress } from './Progress'
 import { Classroom } from './Classroom'
+import { ProductionView } from './ProductionView'
 import { PracticeCases } from './PracticeCases'
 import { TrialDataView } from './TrialDataView'
 
-type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'missions' | 'classroom'
-const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions'], ['classroom', 'Classroom']]
+type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'timeline' | 'missions' | 'classroom'
+const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['timeline', 'Production'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions'], ['classroom', 'Classroom']]
 const REGION_NAME: Record<Region, string> = { US: 'United States', EU: 'European Union', IN: 'India' }
 const REGION_COLOR: Record<Region, string> = { US: 'fill-lab-fda', EU: 'fill-lab-ema', IN: 'fill-lab-cdsco' }
 const REGION_TEXT: Record<Region, string> = { US: 'text-lab-fda', EU: 'text-lab-ema', IN: 'text-lab-cdsco' }
@@ -81,6 +82,7 @@ export default function App() {
           <MissionsP3 p={projectOf(state, 'HRP-4417', me)} state={state} setState={setState} goReports={() => setTab('reports')} />
           <MissionsP4 p={projectOf(state, 'GLV-12', me)} state={state} setState={setState} who={me} />
         </div>}
+        {tab === 'timeline' && <ProductionView p={p} setP={setP} reports={actual} />}
         {tab === 'classroom' && <Classroom state={state} who={me} />}
       </main>
       <footer className="border-t border-border pt-3 text-xs text-muted-foreground">

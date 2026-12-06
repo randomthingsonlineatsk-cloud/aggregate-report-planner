@@ -119,6 +119,17 @@ Workbench and IB editions from the Protocol Builder.
   line listing of serious adverse reactions and which expedited clock (7 or 15 days) would apply if it
   were unexpected.
 
+## Phase 6: running the reporting function (being built)
+
+- **Production plan** (Production tab): every report due in the next 12 months is planned backwards
+  from its due date (data extraction after the DLP, database outputs, other inputs, first draft,
+  medical review, revision, QC, sign-off, publishing, submission), each step with an owner from a
+  fictional safety team with roles and leave. A Gantt chart per report and a weekly workload grid;
+  rules TL-01 to TL-09 find a late submission, steps out of order, work before the DLP, the wrong
+  signatory (the EU QPPV for an EU PSUR), a reviewer checking their own draft, owners on leave or with
+  more than two steps at once, and too little buffer. The DSUR and the EU annual safety report are
+  produced once.
+
 ## Sources
 
 ICH E2C(R2) and E2F; GVP Modules V and VII; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;

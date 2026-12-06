@@ -28,6 +28,9 @@ export interface Project {
   signals?: PSignal[]
   /** The risk register: safety concerns with their category over time. */
   risks?: Risk[]
+  /** The safety team and the production plan of each report (by report ID). */
+  team?: import('./timeline').Person[]
+  plans?: Record<string, import('./timeline').Plan>
 }
 
 const C1 = ['Upper respiratory tract infection', 'Head pain', 'Nausea', 'Acne', 'Herpes zoster', 'Liver enzymes raised', 'Neutropenia']
