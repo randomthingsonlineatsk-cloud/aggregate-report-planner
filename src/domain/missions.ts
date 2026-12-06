@@ -3,6 +3,8 @@
 import { addDays, monthsOf } from './dates'
 import { dueDays, generate, REGION_OF, TYPE_LABEL, type ReportType } from './calendar'
 import { ostrevia, type Project } from './project'
+import { addDays as addD } from './dates'
+import { ALTERNATIVES, EVIDENCE, names } from './pbrer'
 import { buildDraft, checkDraft, fillFacts, SECTIONS, sectionText, sourceFacts, type Draft } from './reports'
 
 export interface Row { id: string; type: ReportType; dlp: string; due: string }
@@ -162,4 +164,83 @@ function total(checks: Check[], pass: number): Result {
   const max = checks.reduce((s, c) => s + c.points, 0), score = checks.reduce((s, c) => s + (c.ok ? c.points : 0), 0)
   const percent = max ? Math.round((100 * score) / max) : 0
   return { score, max, percent, passed: percent >= pass, checks, hints: [] }
+}
+
+// ---- Phase 3 missions -------------------------------------------------------------------------
+
+export const B1 = {
+  id: 'B1', title: 'Write the PBRER benefit-risk section', pass: 80, dlp: '2026-03-13',
+  brief: [
+    'Open the EU PSUR (PBRER format) for 14 March 2025 to 13 March 2026 from the Reports tab.',
+    'Venous thromboembolism became an important identified risk during the interval (signal SIG-OST-VTE). Benefit-risk has to take it in.',
+    'Build the effects table from the evidence: the key favourable effects and the key unfavourable ones, each with its uncertainty. Keep the results as the evidence gives them.',
+    'Write 17.2 and 17.3, then 18.1 (the disease, the need and the alternatives) and your structured conclusion in 18.2, naming the method. State the conclusion and the CCDS proposal in section 19.',
+  ],
+}
+
+export function gradeB1(d: Draft | undefined, p: Project): Result {
+  const f = d ? checkDraft(d, p) : []
+  const x = d?.pb
+  const fav = x?.br.effects.filter((e) => e.kind === 'favourable') ?? [], unf = x?.br.effects.filter((e) => e.kind === 'unfavourable') ?? []
+  const exact = (e: { evidenceId: string | null; value: string }) => !!e.evidenceId && EVIDENCE.find((v) => v.id === e.evidenceId)?.value === e.value
+  const s18 = d ? sectionText(d, p, 's18') : '', s181 = s18.split('18.2')[0].toLowerCase()
+  const checks: Check[] = [
+    { label: 'The EU PSUR for the interval ending 13 March 2026 is started', ok: !!d, points: 1 },
+    { label: 'A benefit-risk method is named', ok: !!x?.br.method, points: 1 },
+    { label: 'At least two favourable effects, with the results the evidence gives', ok: fav.filter(exact).length >= 2, points: 2 },
+    { label: 'At least two unfavourable effects, including venous thromboembolism, with the results the evidence gives', ok: unf.filter(exact).length >= 2 && unf.some((e) => e.evidenceId === 'U3' && exact(e)), points: 2 },
+    { label: 'Every effect states its uncertainty', ok: !!x && x.br.effects.length > 0 && x.br.effects.every((e) => e.uncertainty.trim().length >= 5), points: 1 },
+    { label: '18.1 names the medical need and at least one alternative treatment', ok: /need|unmet|burden|disab|quality of life/.test(s181) && ALTERNATIVES.some((a) => s181.includes(a)), points: 1 },
+    { label: 'The conclusion weighs effects from the table by name and states the balance (CON-04)', ok: !!d && !f.some((v) => v.rule === 'CON-04'), points: 2 },
+    { label: '18.2 weighs venous thromboembolism', ok: names(s18.split('18.2').slice(1).join(' ').toLowerCase(), 'Venous thromboembolism'), points: 1 },
+    { label: 'Sections 17 and 18 are written (no prompt left, CON-01)', ok: !!d && !f.some((v) => v.rule === 'CON-01' && (v.section === 's17' || v.section === 's18')), points: 1 },
+    { label: 'Section 19 states the conclusion and proposes the CCDS change', ok: !!d && /ccds/i.test(sectionText(d, p, 's19')) && !f.some((v) => v.rule === 'CON-01' && v.section === 's19'), points: 1 },
+  ]
+  return total(checks, B1.pass)
+}
+
+/** Mission B2: the PSUSA that follows the PSUR. Procedure start is fictional (EMA publishes the real timetables). */
+export const B2 = {
+  id: 'B2', title: 'Respond to a PRAC assessment', pass: 80, start: '2026-06-01',
+  brief: [
+    'The EU PSUR for 14 March 2025 to 13 March 2026 went to the PSUR Repository on 22 May 2026. The single assessment (PSUSA) for lumiravostat started on 1 June 2026 (Day 0).',
+    'Work out the procedure dates, answer each request in the PRAC rapporteur\'s preliminary assessment report, and say what the outcome is and how it is put into effect for Ostrevia, a centrally authorised product.',
+  ],
+}
+export const B2_DATES = [
+  { key: 'd60', label: 'Day 60: preliminary assessment report', days: 60 },
+  { key: 'd90', label: 'Day 90: MAH comments due', days: 90 },
+  { key: 'd105', label: 'Day 105: updated assessment report', days: 105 },
+  { key: 'd120', label: 'Day 120: PRAC recommendation', days: 120 },
+  { key: 'd134', label: 'Day 134: CHMP opinion', days: 134 },
+  { key: 'ec', label: 'Latest date for the Commission decision (67 days after the opinion)', days: 134 + 67 },
+]
+export function b2Requests(p: Project) {
+  const src = sourceFacts('PBRER', '2025-03-14', '2026-03-13', p)
+  const py = src.patientYears.toLocaleString('en-GB'), wrong = Math.round(src.patientYears * 0.91).toLocaleString('en-GB')
+  return [
+    { id: 'Q1', text: 'Provide a cumulative review of venous thromboembolism, with incidence per 100 patient-years from the trials and reporting rates from post-marketing data, and propose wording for SmPC section 4.4.',
+      options: ['Send the cumulative review and the proposed 4.4 wording with the Day 90 comments', 'Defer the review to the next PSUR', 'Withdraw from the PSUSA and file a separate type II variation instead', 'Reply that venous thromboembolism is already in the RMP, so no wording is needed'], answer: 0 },
+    { id: 'Q2', text: `Section 5 gives ${py} patient-years for the interval, but section 18 cites ${wrong}. Clarify.`,
+      options: [`Confirm ${py} from the exposure source, correct section 18 and explain how the figure was derived (units × strength ÷ DDD)`, 'Keep both figures: they come from different sections', 'Explain the difference as rounding', 'Remove the exposure figure from section 18'], answer: 0 },
+    { id: 'Q3', text: 'Discuss major adverse cardiovascular events in patients aged 65 and over, in view of the class.',
+      options: ['Give the analysis by age group from the trials and the post-marketing data, and commit to follow it in the post-authorisation safety study HRP-PASS-01', 'State that no cases occurred in that group', 'Propose a contraindication in patients over 65 at once', 'Reply that cardiovascular events are outside the scope of the PSUSA'], answer: 0 },
+    { id: 'Q4', text: 'The case series by Hale et al. (2025) on pulmonary embolism is not discussed in section 11.',
+      options: ['Acknowledge it, add it to section 11 and to the cumulative venous thromboembolism review', 'Reply that literature is screened only for the next PSUR', 'Reply that case series are never relevant', 'Remove the cases from the database'], answer: 0 },
+    { id: 'Q5', text: 'Reports of myocardial infarction have been published after the data lock point. Is the MAH evaluating them?',
+      options: ['Yes: signal SIG-OST-MI was validated on 29 July 2026 and is under evaluation; it will be presented in the next PSUR, sooner if the evaluation changes the benefit-risk balance', 'No: anything after the data lock point is out of scope', 'Yes: myocardial infarction is now an important identified risk', 'No: the reports come from consumers'], answer: 0 },
+  ]
+}
+export const B2_OUTCOMES = ['Variation: amend the product information (add a venous thromboembolism warning in 4.4 and the reaction in 4.8)', 'Maintenance: no change to the marketing authorisation', 'Suspension of the marketing authorisation', 'Revocation of the marketing authorisation']
+export const B2_IMPLEMENT = ['The CHMP opinion goes to the European Commission, whose decision amends the marketing authorisation; no separate variation is submitted', 'The MAH submits a type IB variation (C.I.3.a) to implement the wording', 'Nothing until the next renewal', 'Each member state decides separately']
+export interface B2Answer { dates: Record<string, string>; answers: Record<string, number>; outcome: number | null; implement: number | null; nextDlp: string }
+export const emptyB2 = (): B2Answer => ({ dates: {}, answers: {}, outcome: null, implement: null, nextDlp: '' })
+
+export function gradeB2(a: B2Answer, p: Project): Result {
+  const checks: Check[] = B2_DATES.map((d) => ({ label: `${d.label}: ${a.dates[d.key] === addD(B2.start, d.days) ? 'right' : 'not yet right'}`, ok: a.dates[d.key] === addD(B2.start, d.days), points: 1 }))
+  for (const q of b2Requests(p)) checks.push({ label: `Request ${q.id}: the right response`, ok: a.answers[q.id] === q.answer, points: 2 })
+  checks.push({ label: 'The outcome the evidence supports', ok: a.outcome === 0, points: 2 })
+  checks.push({ label: 'How the outcome takes effect for a centrally authorised product', ok: a.implement === 0, points: 2 })
+  checks.push({ label: 'The next EU PSUR data lock point (the EURD list amendment of 20 May 2026 applies from 20 November 2026)', ok: a.nextDlp === '2029-03-13', points: 1 })
+  return total(checks, B2.pass)
 }

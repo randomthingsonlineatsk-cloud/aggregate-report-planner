@@ -43,6 +43,24 @@ export const LESSONS: Lesson[] = [{
       'The Fifth Schedule of the NDCT Rules, 2019 fixes the headings: title page; introduction; worldwide marketing authorisation status; actions taken for safety reasons; changes to the reference safety information; estimated patient exposure; individual case histories; studies; other information; overall safety evaluation; conclusion; and an appendix with the prescribing information. Every heading is written, even if only to say that nothing happened.',
     ] },
   ],
+}, {
+  id: 'L3', title: 'The PBRER: signals, risks and benefit-risk', minutes: 14,
+  sections: [
+    { heading: 'What the PBRER is for', paras: [
+      'ICH E2C(R2) turned the old PSUR into a periodic benefit-risk evaluation report: it asks not only what new safety information arrived, but whether the balance of benefits and risks in the approved indications has changed. It has 20 sections and an executive summary; the EU adds a regional appendix (proposed product information, ongoing safety concerns, PASS results, effectiveness of risk minimisation) and the US, when the PBRER replaces the PADER, a list of the US reports and the US labeling changes.',
+      'Its reference is the core safety information of the CCDS in force at the start of the interval (section 4); a change during the interval is described there, and later changes after the DLP go to section 14 if they matter.',
+    ] },
+    { heading: 'Signals and risks', paras: [
+      'Section 15 tabulates every signal that was new, ongoing or closed during the interval, with dates and outcome; section 16 evaluates the ones that closed, then reviews each important identified risk, important potential risk and missing information: what the interval added, how the risk is characterised (frequency, severity, reversibility, who is at risk) and whether risk minimisation works. A signal that closes as an important risk changes the RMP (Part II safety specification, Part III pharmacovigilance plan, Part V risk minimisation) and usually the CCDS and the label.',
+    ] },
+    { heading: 'Benefit-risk', paras: [
+      'Section 17 sets out the benefit: the baseline efficacy that supported approval and anything new. Section 18 weighs the two in context: the disease, the unmet need and the alternatives (18.1), then a structured evaluation (18.2).',
+      'Regulators use named, structured methods: the EMA effects table (each favourable and unfavourable effect with its result, uncertainty and importance), FDA\'s Benefit-Risk Framework (analysis of the condition, current options, benefit, risk and risk management), PrOACT-URL (problem, objectives, alternatives, consequences, trade-offs, uncertainty, risk tolerance, linked decisions) and BRAT. The conclusion names the method and weighs effects from the table by name.',
+    ] },
+    { heading: 'After submission: the PSUSA', paras: [
+      'In the EU one assessment (the PSUSA) covers every product with the substance. Counting from the procedure start: the rapporteur\'s preliminary assessment at Day 60, the MAH\'s comments by Day 90, an updated report at Day 105, the PRAC recommendation at Day 120 and, for centrally authorised products, the CHMP opinion at Day 134 (CMDh position for national ones). The outcome is maintenance, variation, suspension or revocation; for a centrally authorised product the Commission decision amends the marketing authorisation, normally within 67 days of the opinion.',
+    ] },
+  ],
 }]
 
 export const QUESTIONS: Question[] = [
@@ -63,4 +81,10 @@ export const QUESTIONS: Question[] = [
   { id: 'q15', lesson: 'L2', q: 'Which reports go in the PADER index line listing?', options: ['The individual case safety reports not submitted as 15-day Alert reports', 'Only the 15-day Alert reports', 'Every foreign report', 'Only fatal cases'], answer: 0, why: '314.80(c)(2)(ii): the index lists the non-expedited ICSRs submitted with the PADER.' },
   { id: 'q16', lesson: 'L2', q: 'An India PSUR heading had nothing to report this period. What goes there?', options: ['A sentence saying so', 'Nothing: leave it out', 'The previous report\'s text', 'The heading is merged with the next'], answer: 0, why: 'The Fifth Schedule fixes the headings; each one is present, even if it says nothing happened.' },
   { id: 'q17', lesson: 'L2', q: 'Why is a tabulation stored with its query?', options: ['So the numbers can be re-run and checked', 'To make the file smaller', 'Because MedDRA requires it', 'It is not needed'], answer: 0, why: 'Interval, filters and dictionary version let anyone reproduce the table.' },
+  { id: 'q18', lesson: 'L3', q: 'A PBRER covers 14 March 2025 to 13 March 2026. CCDS 2.0 took effect on 20 November 2025. Which CCDS is its reference?', options: ['The one in force on 14 March 2025 (1.0), with 2.0 described in section 4', 'CCDS 2.0', 'Whichever is newest when the report is written', 'Both equally'], answer: 0, why: 'E2C(R2) section 4: the CCDS in force at the start of the interval; changes during it are described.' },
+  { id: 'q19', lesson: 'L3', q: 'A signal closes during the interval as an important identified risk. What must follow?', options: ['Evaluation in section 16, an RMP update and usually a CCDS and label change', 'Nothing until the next PBRER', 'Only a line in section 15', 'Withdrawal of the product'], answer: 0, why: 'Important risks are listed in the RMP with their measures, and the reference document is updated.' },
+  { id: 'q20', lesson: 'L3', q: 'Which method lists each favourable and unfavourable effect with its result, uncertainty and importance?', options: ['The EMA effects table', 'The Naranjo algorithm', 'The Evans criteria', 'MedDRA SMQs'], answer: 0, why: 'The effects table is the backbone of EMA benefit-risk assessment.' },
+  { id: 'q21', lesson: 'L3', q: 'A PSUSA starts on 1 June 2026. When is the PRAC recommendation?', options: ['29 September 2026 (Day 120)', '31 July 2026 (Day 60)', '13 October 2026 (Day 134)', '1 December 2026'], answer: 0, why: 'Day 120 after the start.' },
+  { id: 'q22', lesson: 'L3', q: 'A case report is published after the DLP but before the PBRER is finalised and bears on the balance. Where does it go?', options: ['Section 14, late-breaking information', 'Section 11, literature', 'Nowhere until the next report', 'The executive summary only'], answer: 0, why: 'E2C(R2) section 14.' },
+  { id: 'q23', lesson: 'L3', q: 'What is section 18.1 about?', options: ['The benefit-risk context: the disease, the medical need and the alternatives', 'The list of signals', 'Exposure', 'Non-clinical data'], answer: 0, why: 'E2C(R2) 18.1.' },
 ]

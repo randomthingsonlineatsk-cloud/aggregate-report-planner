@@ -62,7 +62,7 @@ describe('automatic extension', () => {
 
 describe('PADER', () => {
   const d = fillFacts(buildDraft(pader, p, who), p)
-  test('a filled draft only lacks section 3', () => { expect(rules(d)).toEqual(['CON-01']) })
+  test('a filled draft still lacks section 3 and the analyses', () => { expect([...new Set(rules(d))]).toEqual(['CON-01']); expect(checkDraft(d, p).map((f) => f.section).sort()).toEqual(['actions', 'alerts', 'narrative']) })
   test('NUM-07: the index misses or repeats a report', () => {
     expect(rules({ ...d, index: d.index.slice(1) })).toContain('NUM-07')
     expect(rules({ ...d, index: [...d.index, d.index[0]] })).toContain('NUM-07')
@@ -78,6 +78,7 @@ describe('PADER', () => {
     expect(gradeP1(undefined, p).passed).toBe(false)
     const done = { ...d, sections: { ...d.sections,
       narrative: d.sections.narrative.replace(/\[Your analysis[^\]]*\]/, 'Reporting stayed close to the earlier quarters. Upper respiratory tract infection and acne remain the most reported reactions and are listed. The serious unlisted reports are mostly pulmonary embolism and heart muscle infarction; the infarction reports are being evaluated as a signal in the Signal Detection Lab and will be discussed in the next periodic report. Nothing else stands out, and no change to the labeling is proposed on the basis of this quarter alone, although the cardiovascular cases will be followed closely in the next interval.'),
+      alerts: d.sections.alerts.replace(/\[Your analysis[^\]]*\]/, 'The seven alerts were serious unlisted events, mostly pulmonary embolism, which is under evaluation as a signal.'),
       actions: 'The US labeling was revised on 12 February 2026 (February 2026 revision) to add pneumonia, cellulitis and anaemia, following CCDS 2.0. No other action was taken.' } }
     const g = gradeP1(done, p)
     expect(g.checks.filter((c) => !c.ok)).toEqual([]); expect(g.passed).toBe(true)

@@ -2,6 +2,8 @@
 // shape its periodic safety reports. Ostrevia is the worked example; its dates match the Labelling
 // Workbench (US approval 14 March 2023, CCDS 2.0, 3.0 and 4.0) and the Protocol Builder (IB
 // editions 2 to 4). Every product, company and date is fictional.
+import type { PSignal, Risk } from './pbrer'
+
 export type Region = 'US' | 'EU' | 'IN'
 export type RefKind = 'CCDS' | 'RSI' | 'SmPC' | 'US label' | 'India insert'
 export type GapOption = 'overlap' | 'one-time PADER' | 'extend'
@@ -22,6 +24,10 @@ export interface Project {
   india: { psurExtendedTo: string | null; tsrStart: string | null; tsrMonths: number; tsrDueDays: number }
   refs: RefDoc[]
   overrides: Record<string, Override>
+  /** The signal register (built-in signals plus any imported from the Signal Detection Lab). */
+  signals?: PSignal[]
+  /** The risk register: safety concerns with their category over time. */
+  risks?: Risk[]
 }
 
 const C1 = ['Upper respiratory tract infection', 'Head pain', 'Nausea', 'Acne', 'Herpes zoster', 'Liver enzymes raised', 'Neutropenia']

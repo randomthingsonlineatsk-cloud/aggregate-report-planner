@@ -12,6 +12,7 @@ import { btn, btnPrimary, field, L, panel } from './ui'
 import { DataView } from './DataView'
 import { ReportsView } from './ReportsView'
 import { MissionsP2 } from './MissionsP2'
+import { MissionsP3 } from './MissionsP3'
 
 type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'missions'
 const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions']]
@@ -65,11 +66,12 @@ export default function App() {
         {tab === 'eurd' && <EurdList p={p} setP={setP} />}
         {tab === 'calendar' && <Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} />}
         {tab === 'data' && <DataView p={p} />}
-        {tab === 'reports' && <ReportsView p={p} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
+        {tab === 'reports' && <ReportsView p={p} setP={setP} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
         {tab === 'learn' && <Learn quiz={state.quiz} setAnswer={(q, a) => setState((s) => ({ ...s, quiz: { ...s.quiz, [q]: a } }))} />}
         {tab === 'missions' && <div className="flex flex-col gap-4">
           <Missions rows={state.m1} setRows={(f) => setState((s) => ({ ...s, m1: f(s.m1) }))} passed={state.missionsPassed} pass={(id) => setState((s) => ({ ...s, missionsPassed: [...new Set([...s.missionsPassed, id])] }))} />
           <MissionsP2 p={p} state={state} setState={setState} who={me} goReports={() => setTab('reports')} />
+          <MissionsP3 p={p} state={state} setState={setState} goReports={() => setTab('reports')} />
         </div>}
       </main>
       <footer className="border-t border-border pt-3 text-xs text-muted-foreground">

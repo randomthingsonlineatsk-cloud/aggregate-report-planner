@@ -49,16 +49,39 @@ Workbench and IB editions from the Protocol Builder.
 - **Learn**: lesson 2, "Tabulations, exposure, the PADER and the India PSUR".
 - **Missions P1 and P2**: write the last quarterly PADER; fix an India PSUR with eight errors.
 
+## Phase 3: the PBRER (live)
+
+- **PBRER builder**: the executive summary, all 20 E2C(R2) sections, and the EU regional appendix
+  or the US regional section, for the EU PSURs and the US PBRERs in the calendar.
+- **Signals**: a signal register (neutropenia not validated; venous thromboembolism closed as an
+  important identified risk on 20 February 2026; myocardial infarction under evaluation), plus
+  signals imported from the Signal Detection Lab's `signal-lab/signals` file. Each report shows only
+  the signals new, ongoing or closed in its interval.
+- **Risks and the RMP**: the safety concerns with their category over time, and an RMP checklist
+  (safety specification, pharmacovigilance plan, measures, regulator action) for each risk that
+  became important.
+- **Trial data, literature and benefits**: subjects exposed by study, the cumulative serious adverse
+  event tabulation (6.2), a literature screen for section 11, and the baseline efficacy (VERDANT-1
+  and VERDANT-2, as in the Labelling Workbench SmPC).
+- **Benefit-risk**: an effects table built from the evidence, with uncertainty and importance, and a
+  named method (EMA effects table, FDA Benefit-Risk Framework, PrOACT-URL, BRAT).
+- **Hand-offs**: the labelling signal file for the Labelling Workbench and an `aggregate/rsi-change`
+  file for the Protocol Builder's IB module.
+- **Rules**: REF-01 in the report, REF-03, CON-03 to CON-05, and a CON-01 check for prompts left in
+  [square brackets].
+- **Learn**: lesson 3, "The PBRER: signals, risks and benefit-risk", including the PSUSA timetable.
+- **Missions B1 and B2**: write the benefit-risk section of the March 2026 PSUR; respond to the PRAC
+  rapporteur's assessment in the PSUSA that follows.
+
 ## Sources
 
-ICH E2C(R2) and E2F; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;
+ICH E2C(R2) and E2F; GVP Modules V and VII; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;
 21 CFR 314.80 (including (c)(2)(ii) on PADER content), 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
 536/2014 Article 43; NDCT Rules 2019, Fifth Schedule and Third Schedule.
 
 ## Coming next
 
-Phase 3: PBRER
-with signals from the Signal Detection Lab. Phase 4: DSUR. Phase 5: review, sign-off and hand-offs.
+Phase 4: DSUR. Phase 5: review, sign-off and hand-offs.
 
 ## Develop
 

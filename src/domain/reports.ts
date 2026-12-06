@@ -8,15 +8,22 @@ import { addDays, long } from './dates'
 import { dataEnd, DICTIONARY, exposure, finishExposure, inInterval, isAlert, ostreviaCases, postMarketing, socTotals, tabulate, type Exposure, type SafetyCase, type Tabulation } from './safety'
 import { inForce, type Project, type Region } from './project'
 import type { Report as CalReport } from './calendar'
+import { PBRER_FACTS, PBRER_SECTIONS, type PSection } from './pbrerSections'
+import { checkPbrer, pbrerFields, pbrerPart, pbrerSourceExtra, pbrerTable, studyExposure, studySaes, signalsIn, OSTREVIA_SIGNALS, type PbrerPart } from './pbrer'
 
-export type DraftType = 'PADER' | 'IN-PSUR'
-export interface Section { id: string; title: string; required: boolean; template: string }
+export type DraftType = 'PADER' | 'IN-PSUR' | 'PBRER'
+export type Section = PSection
 export interface Draft {
   id: string; calId: string; type: DraftType; start: string; dlp: string; title: string; dictionary: string
   sections: Record<string, string>; facts: Record<string, number | null>
   tab: Tabulation; alerts: string[]; index: string[]; listing: string[]; exposure: Exposure
   status: 'draft' | 'final'; created: string; userId: string; classId: string | null
+  /** PBRER only: region, reference version, signals, risks, trial data, literature screen, benefit-risk, RMP checklist, hand-offs. */
+  pb?: PbrerPart
 }
+
+/** The sections a draft carries (the PBRER keeps the regional part of its own region). */
+export const sectionsFor = (d: Pick<Draft, 'type' | 'pb'>) => SECTIONS[d.type].filter((s) => !s.region || s.region === d.pb?.region)
 
 export const SECTIONS: Record<DraftType, Section[]> = {
   PADER: [
@@ -39,9 +46,10 @@ export const SECTIONS: Record<DraftType, Section[]> = {
     { id: 'conclusion', title: '11. Conclusion', required: true, template: '[Your conclusion: does the benefit-risk balance stay favourable, and is any change to the prescribing information proposed?]' },
     { id: 'appendix', title: '12. Appendix', required: true, template: 'Package insert in force at the start of the period: version {{insertVersion}}.' },
   ],
+  PBRER: PBRER_SECTIONS,
 }
 
-export const SUMMARY_SECTION: Record<DraftType, string> = { PADER: 'narrative', 'IN-PSUR': 'conclusion' }
+export const SUMMARY_SECTION: Record<DraftType, string> = { PADER: 'narrative', 'IN-PSUR': 'conclusion', PBRER: 'exec' }
 export const FACTS: Record<DraftType, { key: string; label: string }[]> = {
   PADER: [
     { key: 'casesInterval', label: 'Reports received in the interval (worldwide)' }, { key: 'seriousInterval', label: 'Serious' }, { key: 'fatalInterval', label: 'Fatal' },
@@ -52,6 +60,7 @@ export const FACTS: Record<DraftType, { key: string; label: string }[]> = {
     { key: 'indiaCases', label: 'Reports from India' }, { key: 'cumulativeCases', label: 'Cumulative reports since the IBD' },
     { key: 'patientYears', label: 'Exposure, worldwide (patient-years)' }, { key: 'patientYearsIndia', label: 'Exposure, India (patient-years)' },
   ],
+  PBRER: PBRER_FACTS,
 }
 
 const pm = (from: string, to: string) => ostreviaCases().filter((c) => postMarketing(c) && !c.dupOf && inInterval(c, from, to))
@@ -62,6 +71,11 @@ export function sourceFacts(type: DraftType, start: string, dlp: string, p: Proj
   const base = { casesInterval: cs.length, seriousInterval: cs.filter((c) => c.serious).length, fatalInterval: cs.filter((c) => c.outcome === 'fatal').length }
   if (type === 'PADER') return { ...base, alerts: cs.filter((c) => isAlert(p.refs, c)).length, indexCount: indexCases(start, dlp, p).length, patientYearsUS: exposure(start, dlp, ['US']).patientYears }
   const e = exposure(start, dlp)
+  if (type === 'PBRER') return {
+    ...base, cumulativeCases: pm(p.dates.ibd, dlp).length, patientYears: e.patientYears, patientYearsCumulative: exposure(p.dates.ibd, dlp).patientYears,
+    trialSubjects: studyExposure(dlp).reduce((s, r) => s + r.lumiravostat, 0), studySaesCumulative: studySaes(dlp).reduce((s, r) => s + r.lumiravostat + r.comparator, 0),
+    signalsInterval: signalsIn(p.signals ?? OSTREVIA_SIGNALS, start, dlp).length,
+  }
   return { ...base, indiaCases: cs.filter((c) => c.country === 'IN').length, cumulativeCases: pm(p.dates.ibd, dlp).length, patientYears: e.patientYears, patientYearsIndia: indiaYears(e) }
 }
 const indiaYears = (e: Exposure) => finishExposure({ ...e, lines: e.lines.filter((l) => l.region === 'IN') }).patientYears
@@ -72,14 +86,16 @@ export const alertCases = (start: string, dlp: string, p: Project) => pm(start, 
 export const listingCases = (start: string, dlp: string) => pm(start, dlp).filter((c) => c.serious || c.country === 'IN')
 
 export function buildDraft(cal: CalReport, p: Project, who: { userId: string; classId: string | null }): Draft {
-  const type: DraftType = cal.type === 'IN-PSUR' ? 'IN-PSUR' : 'PADER'
+  const type: DraftType = cal.type === 'IN-PSUR' ? 'IN-PSUR' : cal.type === 'PBRER' || cal.type === 'PSUR' ? 'PBRER' : 'PADER'
   const { start, dlp } = cal
-  const sections = Object.fromEntries(SECTIONS[type].map((s) => [s.id, s.template]))
+  const pb = type === 'PBRER' ? pbrerPart(p, cal.region, start, dlp) : undefined
+  const sections = Object.fromEntries(sectionsFor({ type, pb }).map((s) => [s.id, s.template]))
+  const label = type === 'PADER' ? 'PADER' : type === 'IN-PSUR' ? 'India PSUR' : cal.type === 'PSUR' ? 'PBRER (EU PSUR)' : 'PBRER (US)'
   return {
     id: `draft-${cal.id}`, calId: cal.id, type, start, dlp, dictionary: DICTIONARY,
-    title: `${p.product.brand} (${p.product.inn}) ${type === 'PADER' ? 'PADER' : 'India PSUR'}, ${start} to ${dlp}`,
+    title: `${p.product.brand} (${p.product.inn}) ${label}, ${start} to ${dlp}`,
     sections, facts: Object.fromEntries(FACTS[type].map((f) => [f.key, null])),
-    ...tables(type, start, dlp, p), status: 'draft', created: new Date().toISOString(), ...who,
+    ...tables(type, start, dlp, p), status: 'draft', created: new Date().toISOString(), ...who, ...(pb ? { pb } : {}),
   }
 }
 
@@ -128,6 +144,7 @@ export function exposureHtml(e: Exposure): string {
 export function fields(d: Draft, p: Project): Record<string, string> {
   const ref = d.type === 'IN-PSUR' ? inForce(p.refs, 'India insert', 'IN', d.start)?.version ?? '[none]' : ''
   const out: Record<string, string> = {
+    ...(d.pb ? pbrerFields(d.pb, p, d.start, d.dlp) : {}),
     product: `${p.product.brand} (${p.product.inn})`, holder: p.product.holder, start: long(d.start), dlp: long(d.dlp), dictionary: d.dictionary,
     usApproval: long(p.dates.usApproval), euApproval: long(p.dates.euApproval), indiaApproval: long(p.dates.indiaApproval), insertVersion: ref,
   }
@@ -147,6 +164,8 @@ export function sectionHtml(d: Draft, p: Project, text: string): string {
       if (k === 'alerts') return caseTable(d.alerts, 'index')
       if (k === 'index') return caseTable(d.index, 'index')
       if (k === 'listing') return caseTable(d.listing, 'listing')
+      const pt = d.pb ? pbrerTable(k, d.pb, d.start, d.dlp) : null
+      if (pt) return pt
       return `<p>[unknown table ${esc(k)}]</p>`
     }
     return `<p>${esc(t).replace(/\{\{(\w+)\}\}/g, (_, k: string) => (k in f ? esc(f[k]) : `[unknown field ${esc(k)}]`)).replace(/\n/g, '<br>')}</p>`
@@ -157,7 +176,7 @@ export function sectionHtml(d: Draft, p: Project, text: string): string {
 export const sectionText = (d: Draft, p: Project, id: string) => sectionHtml(d, p, d.sections[id] ?? '').replace(/<table[\s\S]*?<\/table>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
 export function documentHtml(d: Draft, p: Project): string {
-  const body = SECTIONS[d.type].map((s) => `<h2>${esc(s.title)}</h2>${sectionHtml(d, p, d.sections[s.id] ?? '')}`).join('\n')
+  const body = sectionsFor(d).map((s) => `<h2>${esc(s.title)}</h2>${sectionHtml(d, p, d.sections[s.id] ?? '')}`).join('\n')
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>
 body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111;max-width:180mm;margin:16mm auto;line-height:1.4}
 h1{font-size:16pt}h2{font-size:12.5pt;margin-top:18pt;border-bottom:1px solid #999}
@@ -194,8 +213,9 @@ export function checkDraft(d: Draft, p: Project): NumFinding[] {
   const src = sourceFacts(d.type, d.start, d.dlp, p)
   const text = (id: string) => sectionText(d, p, id)
   // CON-01, CON-02
-  for (const s of SECTIONS[d.type]) if (s.required && text(s.id).replace(/\[[^\]]*\]/g, '').trim().length < 12) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" is empty or holds only the template's prompt.` })
-  for (const s of SECTIONS[d.type]) if (/\[unknown (field|table)/.test(sectionHtml(d, p, d.sections[s.id] ?? ''))) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" refers to a field or table that does not exist.` })
+  for (const s of sectionsFor(d)) if (s.required && text(s.id).replace(/\[[^\]]*\]/g, '').trim().length < 12) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" is empty or holds only the template's prompt.` })
+  for (const s of sectionsFor(d)) if (s.required && text(s.id).replace(/\[[^\]]*\]/g, '').trim().length >= 12 && /\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? '')) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" still holds a prompt in [square brackets]: replace it with your text.` })
+  for (const s of sectionsFor(d)) if (/\[unknown (field|table)/.test(sectionHtml(d, p, d.sections[s.id] ?? ''))) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" refers to a field or table that does not exist.` })
   if (d.dictionary !== DICTIONARY || d.tab.query.dictionary !== d.dictionary) out.push({ rule: 'CON-02', severity: 'medium', source: 'tabulation', message: `The report states ${d.dictionary}; the tabulation was coded with ${d.tab.query.dictionary}; the database uses ${DICTIONARY}.` })
   // Key figures against the source.
   for (const f of FACTS[d.type]) {
@@ -221,17 +241,17 @@ export function checkDraft(d: Draft, p: Project): NumFinding[] {
     if (d.facts.fatalInterval !== null && fatalListed !== d.facts.fatalInterval) out.push({ rule: 'NUM-04', severity: 'high', source: 'line listing', message: `The line listing holds ${fatalListed} fatal cases; the report states ${num(d.facts.fatalInterval)}.` })
   }
   const cumFatal = pm(p.dates.ibd, d.dlp).filter((c) => c.outcome === 'fatal').length
-  for (const s of SECTIONS[d.type]) for (const mm of text(s.id).matchAll(/\b(\d[\d,]*)\s+(?:were\s+|had\s+a\s+)?(?:fatal|deaths?)\b/gi)) {
+  for (const s of sectionsFor(d)) for (const mm of text(s.id).matchAll(/\b(\d[\d,]*)\s+(?:were\s+|had\s+a\s+)?(?:fatal|deaths?)\b/gi)) {
     const n = Number(mm[1].replace(/,/g, ''))
     if (n !== src.fatalInterval && n !== cumFatal) out.push({ rule: 'NUM-04', severity: 'high', section: s.id, message: `"${mm[0]}" in "${s.title}": the data give ${src.fatalInterval} fatal cases in the interval and ${cumFatal} cumulatively.` })
   }
   // NUM-02: exposure cited in the text.
-  const pys = new Set([src.patientYears, src.patientYearsIndia, src.patientYearsUS, d.exposure.patientYears].filter((x) => x !== undefined))
-  for (const s of SECTIONS[d.type]) for (const mm of text(s.id).matchAll(/\b(\d[\d,]*)\s+patient-years\b/gi)) {
+  const pys = new Set([src.patientYears, src.patientYearsIndia, src.patientYearsUS, src.patientYearsCumulative, d.exposure.patientYears].filter((x) => x !== undefined))
+  for (const s of sectionsFor(d)) for (const mm of text(s.id).matchAll(/\b(\d[\d,]*)\s+patient-years\b/gi)) {
     const n = Number(mm[1].replace(/,/g, ''))
     if (!pys.has(n)) out.push({ rule: 'NUM-02', severity: 'high', section: s.id, message: `"${mm[0]}" in "${s.title}" matches no exposure figure (the source gives ${[...pys].map(num).join(' or ')} patient-years).` })
   }
-  const fresh = exposure(d.start, d.dlp, d.type === 'PADER' ? ['US'] : ['US', 'EU', 'IN'])
+  const fresh = exposure(d.start, d.dlp, regionsOf(d.type))
   if (d.exposure.lines.some((l, i) => l.units !== fresh.lines[i]?.units)) out.push({ rule: 'NUM-02', severity: 'high', source: 'exposure', message: 'Units sold in the exposure table differ from the sales data for the period.' })
   // NUM-06: recompute patient-years.
   const re = finishExposure({ ...d.exposure })
@@ -248,16 +268,18 @@ export function checkDraft(d: Draft, p: Project): NumFinding[] {
   // NUM-05: numbers in the summary must appear in the body, the tables or the key figures.
   const sid = SUMMARY_SECTION[d.type]
   const elsewhere = new Set<number>([
-    ...SECTIONS[d.type].filter((s) => s.id !== sid).flatMap((s) => numbersIn(text(s.id))),
+    ...sectionsFor(d).filter((s) => s.id !== sid).flatMap((s) => numbersIn(text(s.id))),
     ...Object.values(d.facts).filter((x): x is number => typeof x === 'number'), ...Object.values(src),
     d.tab.total.intS, d.tab.total.intN, d.tab.total.cumS, d.tab.total.cumN, d.tab.total.intS + d.tab.total.intN, d.tab.total.cumS + d.tab.total.cumN,
     d.exposure.patientYears, d.exposure.patientDays, d.alerts.length, d.index.length, d.listing.length, 15,
   ])
   for (const n of numbersIn(text(sid))) if (!elsewhere.has(n)) out.push({ rule: 'NUM-05', severity: 'high', section: sid, message: `The summary gives the number ${num(n)}, which appears nowhere else in the report or its data.` })
+  if (d.pb) out.push(...checkPbrer(d.pb, p, d.start, d.dlp, text))
   return out
 }
 
 /** The tables again from the data, keeping the text. */
-export function rebuild(d: Draft, p: Project): Draft { return { ...d, ...tables(d.type, d.start, d.dlp, p) } }
+export function rebuild(d: Draft, p: Project): Draft { return { ...d, ...tables(d.type, d.start, d.dlp, p), ...(d.pb ? { pb: { ...d.pb, studyExposure: studyExposure(d.dlp), studySaes: studySaes(d.dlp) } } : {}) } }
 export function fillFacts(d: Draft, p: Project): Draft { return { ...d, facts: { ...sourceFacts(d.type, d.start, d.dlp, p) } } }
 export const regionsOf = (t: DraftType): Region[] => (t === 'PADER' ? ['US'] : ['US', 'EU', 'IN'])
+void pbrerSourceExtra

@@ -1,11 +1,11 @@
 // Saved work lives in IndexedDB in this browser; nothing leaves the device unless the user exports
 // a file. Every saved object carries userId and classId.
 import { ostrevia, type Project } from './project'
-import type { Row } from './missions'
+import { emptyB2, type B2Answer, type Row } from './missions'
 import type { Draft } from './reports'
 
 export interface Who { userId: string; classId: string | null }
-export interface State { project: Project; m1: Row[]; quiz: Record<string, number>; missionsPassed: string[]; drafts: Record<string, Draft>; p2: Draft | null }
+export interface State { project: Project; m1: Row[]; quiz: Record<string, number>; missionsPassed: string[]; drafts: Record<string, Draft>; p2: Draft | null; b2: B2Answer }
 
 const DB = 'aggregate-report-planner', STORE = 'kv', KEY = 'state'
 
@@ -18,7 +18,7 @@ export function who(): Who {
   return { userId, classId }
 }
 
-export const emptyState = (w: Who): State => ({ project: ostrevia(w), m1: [], quiz: {}, missionsPassed: [], drafts: {}, p2: null })
+export const emptyState = (w: Who): State => ({ project: ostrevia(w), m1: [], quiz: {}, missionsPassed: [], drafts: {}, p2: null, b2: emptyB2() })
 
 function open(): Promise<IDBDatabase> {
   return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) })
@@ -50,7 +50,7 @@ export function parseFile(text: string, w: Who): State {
   const base = emptyState(w)
   return {
     project: { ...base.project, ...p, overrides: p.overrides ?? {}, userId: p.userId ?? w.userId, classId: p.classId ?? w.classId },
-    m1: Array.isArray(j.m1) ? (j.m1 as Row[]) : [], drafts: (j.drafts as Record<string, Draft>) ?? {}, p2: (j.p2 as Draft) ?? null, quiz: (j.quiz as Record<string, number>) ?? {}, missionsPassed: Array.isArray(j.missionsPassed) ? (j.missionsPassed as string[]) : [],
+    m1: Array.isArray(j.m1) ? (j.m1 as Row[]) : [], drafts: (j.drafts as Record<string, Draft>) ?? {}, p2: (j.p2 as Draft) ?? null, b2: (j.b2 as B2Answer) ?? emptyB2(), quiz: (j.quiz as Record<string, number>) ?? {}, missionsPassed: Array.isArray(j.missionsPassed) ? (j.missionsPassed as string[]) : [],
   }
 }
 
