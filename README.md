@@ -166,6 +166,12 @@ Workbench and IB editions from the Protocol Builder.
   covers the same period and can be reused, whether Canada can take two consecutive 6-month reports,
   whether Japan attaches the latest PBRER, or whether a stand-alone report is needed (BRG-02). An EU
   PSUR that calls itself a bridging or addendum report is flagged (BRG-01).
+- **Inspection simulation** (Inspection tab): a fictional inspector asks for evidence built from your
+  own work: the approval of the last signed-off report, the changes made after it went to review,
+  the on-time rate and the CAPA for a late report, the reviewer named in the production plan, the
+  reply to a regulator, the next report due. You point to the record; at the closing meeting you see
+  which you found and the findings, graded critical, major or minor, with a downloadable inspection
+  report.
 
 ## Sources
 

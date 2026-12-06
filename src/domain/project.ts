@@ -39,6 +39,8 @@ export interface Project {
   xr?: Record<string, string>
   /** Letters from regulators about submitted reports, and the replies. */
   requests?: import('./requests').Request[]
+  /** The inspection simulation: answers picked, and whether the closing meeting has happened. */
+  inspection?: { picks: Record<string, string>; closed: boolean; started: string }
   /** Optional regions. Japan: periodic safety reports during re-examination; Canada: annual summary
    * reports (prepared, submitted on request); Brazil: RPBR on the dates ANVISA lists. */
   more?: {

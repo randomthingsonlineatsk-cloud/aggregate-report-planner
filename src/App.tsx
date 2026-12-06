@@ -19,11 +19,13 @@ import { Classroom } from './Classroom'
 import { ProductionView } from './ProductionView'
 import { ComplianceView } from './ComplianceView'
 import { BridgePanel } from './BridgePanel'
+import { InspectionView } from './InspectionView'
+import { draftKey } from './domain/reports'
 import { PracticeCases } from './PracticeCases'
 import { TrialDataView } from './TrialDataView'
 
-type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'timeline' | 'compliance' | 'missions' | 'classroom'
-const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['timeline', 'Production'], ['compliance', 'Compliance'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions'], ['classroom', 'Classroom']]
+type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'timeline' | 'compliance' | 'inspection' | 'missions' | 'classroom'
+const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['timeline', 'Production'], ['compliance', 'Compliance'], ['inspection', 'Inspection'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions'], ['classroom', 'Classroom']]
 const REGION_NAME: Record<Region, string> = { US: 'United States', EU: 'European Union', IN: 'India', JP: 'Japan', CA: 'Canada', BR: 'Brazil' }
 const REGION_COLOR: Record<Region, string> = { US: 'fill-lab-fda', EU: 'fill-lab-ema', IN: 'fill-lab-cdsco', JP: 'fill-lab-red', CA: 'fill-lab-amber', BR: 'fill-lab-text-muted' }
 const REGION_TEXT: Record<Region, string> = { US: 'text-lab-fda', EU: 'text-lab-ema', IN: 'text-lab-cdsco', JP: 'text-lab-red', CA: 'text-lab-amber', BR: 'text-lab-text-muted' }
@@ -86,6 +88,7 @@ export default function App() {
         </div>}
         {tab === 'timeline' && <ProductionView p={p} setP={setP} reports={actual} />}
         {tab === 'compliance' && <ComplianceView p={p} setP={setP} reports={actual} />}
+        {tab === 'inspection' && <InspectionView p={p} setP={setP} reports={actual} drafts={[...new Set(actual.map((r) => draftKey(p, r)))].map((k) => state.drafts[k]).filter(Boolean)} />}
         {tab === 'classroom' && <Classroom state={state} who={me} />}
       </main>
       <footer className="border-t border-border pt-3 text-xs text-muted-foreground">
