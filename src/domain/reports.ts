@@ -1,3 +1,4 @@
+import { BRIDGING_WORDS } from './bridging'
 import { manifestation, sigValid } from './signatures'
 // Report builders for the PADER (21 CFR 314.80(c)(2)(ii)) and the India PSUR (NDCT Rules 2019, Fifth
 // Schedule), and the number and content rules NUM-01 to NUM-07, CON-01 and CON-02.
@@ -234,6 +235,7 @@ export function sectionContent(type: DraftType, s: Section, rendered: string): s
 
 export interface NumFinding { rule: string; severity: 'high' | 'medium' | 'low'; section?: string; source?: string; message: string }
 export const NUM_RULES = [
+  { id: 'BRG-01', severity: 'high', text: 'An EU PSUR presented as a summary bridging or addendum report', source: 'GVP VII.B.3' },
   { id: 'NUM-01', severity: 'high', text: 'Interval + previous cumulative = new cumulative for every tabulation row', source: 'E2C(R2) 6' },
   { id: 'NUM-02', severity: 'high', text: 'Exposure figures match the exposure source wherever they are cited', source: 'E2C(R2) 5' },
   { id: 'NUM-03', severity: 'high', text: 'Case counts by PT and SOC sum to the stated totals', source: 'E2C(R2) 6' },
@@ -261,6 +263,8 @@ export function checkDraft(d: Draft, p: Project): NumFinding[] {
   for (const s of sectionsFor(d)) if (s.required && !sectionContent(d.type, s, text(s.id)) && /\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? '')) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" still holds a prompt in [square brackets]: replace it with your text.` })
   for (const s of sectionsFor(d)) if (/\[unknown (field|table)/.test(sectionHtml(d, p, d.sections[s.id] ?? ''))) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" refers to a field or table that does not exist.` })
   if (d.dictionary !== DICTIONARY || d.tab.query.dictionary !== d.dictionary) out.push({ rule: 'CON-02', severity: 'medium', source: 'tabulation', message: `The report states ${d.dictionary}; the tabulation was coded with ${d.tab.query.dictionary}; the database uses ${DICTIONARY}.` })
+  // BRG-01: the EU does not accept summary bridging or addendum reports (GVP VII.B.3).
+  if (d.type === 'PBRER' && d.pb?.region === 'EU') for (const s of sectionsFor(d)) { const m = (d.sections[s.id] ?? '').match(BRIDGING_WORDS); if (m) out.push({ rule: 'BRG-01', severity: 'high', section: s.id, message: `"${s.title}" presents the report as a ${m[0].toLowerCase()}. The EU does not accept summary bridging or addendum reports (GVP VII.B.3): the PSUR must stand alone with interval and cumulative data.` }) }
   // Key figures against the source.
   for (const f of FACTS[d.type]) {
     const v = d.facts[f.key]

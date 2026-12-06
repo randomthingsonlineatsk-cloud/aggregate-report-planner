@@ -40,7 +40,7 @@ export function letterFor(p: Project, r: Report, received: string): Request | nu
       const pt = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? 'Herpes zoster'
       const ofPt = pmCases(p.dates.ibd, r.dlp).filter((c) => c.pt === pt)
       return { ...base, authority: 'PRAC Rapporteur (EU PSUSA procedure)', deadline: addDays(received, 30), subject: `Request for a cumulative review: ${pt}`,
-        letter: `In the assessment of the PSUR for ${brand} (DLP ${r.dlp}), the Rapporteur asks the MAH for a cumulative review of "${pt}" since the international birth date, within 30 days.`,
+        letter: `In the assessment of the PSUR for ${brand} (DLP ${r.dlp}), the Rapporteur asks the MAH for supplementary information: a cumulative review of "${pt}" since the international birth date, within 30 days. (Such requests generally come at day 60 of the procedure, with 30 days to reply: EMA explanatory note to GVP Module VII, Rev. 4, April 2026.)`,
         questions: [q('q1', `Cumulative number of serious post-marketing cases of "${pt}" up to the DLP.`, 'number', ofPt.filter((c) => c.serious).length),
           q('q2', `How many of these cases were fatal?`, 'number', ofPt.filter((c) => c.serious && c.outcome === 'fatal').length),
           q('q3', 'Does the MAH propose a change to the product information or the RMP? Give the reasons.', 'text')] }

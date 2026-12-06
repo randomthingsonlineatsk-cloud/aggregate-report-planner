@@ -18,6 +18,7 @@ import { Progress } from './Progress'
 import { Classroom } from './Classroom'
 import { ProductionView } from './ProductionView'
 import { ComplianceView } from './ComplianceView'
+import { BridgePanel } from './BridgePanel'
 import { PracticeCases } from './PracticeCases'
 import { TrialDataView } from './TrialDataView'
 
@@ -72,7 +73,7 @@ export default function App() {
       <main className="min-w-0 flex-1">
         {tab === 'setup' && <Setup p={p} setP={setP} reset={() => setP(() => resetProject(p.product.code, me))} />}
         {tab === 'eurd' && <EurdList p={p} setP={setP} />}
-        {tab === 'calendar' && <Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} />}
+        {tab === 'calendar' && <div className="flex flex-col gap-4"><Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} /><BridgePanel reports={actual.filter((r) => inWindow(r, p.window))} /></div>}
         {tab === 'data' && <div className="flex flex-col gap-4">{p.product.code === 'GLV-12' ? <TrialDataView p={p} /> : <DataView p={p} />}<PracticeCases practice={state.practice ?? null} setPractice={(x) => setState((s) => ({ ...s, practice: x }))} who={me} /></div>}
         {tab === 'reports' && <ReportsView author={state.learner?.name ?? ''} p={p} setP={setP} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
         {tab === 'learn' && <Learn quiz={state.quiz} setAnswer={(q, a) => setState((s) => ({ ...s, quiz: { ...s.quiz, [q]: a } }))} />}

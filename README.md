@@ -160,6 +160,12 @@ Workbench and IB editions from the Protocol Builder.
   report under C.01.018(5). The answers are computed from the same data, so each reply is checked:
   on time, every question answered, each number right, each answer sourced, and approved by someone
   other than its author (RFI-01 to RFI-05).
+- **Bridging and addendum reports** (Calendar tab): E2C(R1)'s summary bridging and addendum reports
+  are gone from E2C(R2), and the EU does not accept them (GVP VII.B.3). For each regional report
+  (Japan, Canada, Brazil, India) the planner shows whether a PBRER already written on the IBD cycle
+  covers the same period and can be reused, whether Canada can take two consecutive 6-month reports,
+  whether Japan attaches the latest PBRER, or whether a stand-alone report is needed (BRG-02). An EU
+  PSUR that calls itself a bridging or addendum report is flagged (BRG-01).
 
 ## Sources
 
@@ -167,7 +173,7 @@ ICH E2C(R2) and E2F; GVP Modules V and VII; GVP Module VII and Directive 2001/83
 21 CFR 314.80 (including (c)(2)(ii) on PADER content), 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
 536/2014 Article 43 and the CTCG Q&A on the RSI; NDCT Rules 2019, Fifth Schedule and Third Schedule; 21 CFR Part 11
 and EU GMP Annex 11; Japan's PMD Act Enforcement Regulations Article 63 and MHLW notice 0517-2 (2013); Canada's Food
-and Drug Regulations C.01.018 and Health Canada's guidance on summary reports; Brazil's RDC 406/2020 and IN 63/2020.
+and Drug Regulations C.01.018 and Health Canada's guidance on summary reports; Brazil's RDC 406/2020 and IN 63/2020; EMA's explanatory note to GVP Module VII (Rev. 4, April 2026).
 
 ## Develop
 
