@@ -21,6 +21,7 @@ import { ComplianceView } from './ComplianceView'
 import { BridgePanel } from './BridgePanel'
 import { InspectionView } from './InspectionView'
 import { RandomDrill } from './RandomDrill'
+import { WhatIfPanel } from './WhatIfPanel'
 import { draftKey } from './domain/reports'
 import { PracticeCases } from './PracticeCases'
 import { TrialDataView } from './TrialDataView'
@@ -76,7 +77,7 @@ export default function App() {
       <main className="min-w-0 flex-1">
         {tab === 'setup' && <Setup p={p} setP={setP} reset={() => setP(() => resetProject(p.product.code, me))} />}
         {tab === 'eurd' && <EurdList p={p} setP={setP} />}
-        {tab === 'calendar' && <div className="flex flex-col gap-4"><Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} /><BridgePanel reports={actual.filter((r) => inWindow(r, p.window))} /></div>}
+        {tab === 'calendar' && <div className="flex flex-col gap-4"><Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} /><WhatIfPanel p={p} setP={setP} /><BridgePanel reports={actual.filter((r) => inWindow(r, p.window))} /></div>}
         {tab === 'data' && <div className="flex flex-col gap-4">{p.product.code === 'GLV-12' ? <TrialDataView p={p} /> : <DataView p={p} />}<PracticeCases practice={state.practice ?? null} setPractice={(x) => setState((s) => ({ ...s, practice: x }))} who={me} /></div>}
         {tab === 'reports' && <ReportsView author={state.learner?.name ?? ''} p={p} setP={setP} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
         {tab === 'learn' && <Learn quiz={state.quiz} setAnswer={(q, a) => setState((s) => ({ ...s, quiz: { ...s.quiz, [q]: a } }))} />}
@@ -138,7 +139,7 @@ function Setup({ p, setP, reset }: { p: Project; setP: (f: (p: Project) => Proje
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <L label="Planning window from"><input type="date" className={field} value={p.window.from} onChange={(e) => set('window', { from: e.target.value })} /></L>
           <L label="to"><input type="date" className={field} value={p.window.to} onChange={(e) => set('window', { to: e.target.value })} /></L>
-          <L label="EURD list entry" hint="See the EURD list tab."><select className={field} value={p.eurdId} onChange={(e) => setP((x) => ({ ...x, eurdId: e.target.value }))}>{EURD.map((e) => <option key={e.id} value={e.id}>{e.substance} ({e.procedure})</option>)}</select></L>
+          <L label="EURD list entry" hint="See the EURD list tab."><select className={field} value={p.eurdId} onChange={(e) => setP((x) => ({ ...x, eurdId: e.target.value, eurdCustom: undefined }))}>{EURD.map((e) => <option key={e.id} value={e.id}>{e.substance} ({e.procedure})</option>)}</select>{p.eurdCustom && <span className="text-xs text-lab-amber">An edited entry from a what-if is in use ({p.eurdCustom.substance}, every {p.eurdCustom.frequencyMonths} months); choosing here replaces it.</span>}</L>
           <L label="India PSUR extended to (optional)" hint="The licensing authority may extend the total duration."><input type="date" className={field} value={p.india.psurExtendedTo ?? ''} onChange={(e) => set('india', { psurExtendedTo: e.target.value || null })} /></L>
         </div>
         <h3 className="mt-4 mb-2 text-sm font-semibold">US: PBRER in place of the PADER</h3>

@@ -176,6 +176,10 @@ Workbench and IB editions from the Protocol Builder.
   product with random birth dates and regions, its own EURD entry and one or two surprises (a US
   waiver with a gap to bridge, an EURD frequency change, an India extension, Japan, Canada or Brazil),
   scored against the planner's own calendar, with the answer and its reasons on request.
+- **What if…?** (Calendar tab): change the birth dates, the EURD frequency or an amendment, the US
+  waiver and its gap option, or add Japan, Canada or Brazil on a copy of the project, and see every
+  report in the window that moves, appears or disappears, the checks that appear or go away, then
+  apply it or discard it.
 
 ## Sources
 
