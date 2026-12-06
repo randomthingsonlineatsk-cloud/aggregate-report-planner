@@ -1,0 +1,135 @@
+{
+ "format": "csr-studio/safety-cases",
+ "schema": 1,
+ "study": "GLV-12-301",
+ "source": "CSR & Narrative Studio: GLV-12-301 serious adverse event cases (fictional)",
+ "cases": [
+  {
+   "caseId": "GLV-2026-00301",
+   "subj": "102-001",
+   "term": "Community-acquired pneumonia",
+   "onset": "2026-04-17",
+   "end": "2026-04-25",
+   "criteria": [
+    "AESHOSP"
+   ],
+   "outcome": "RECOVERED/RESOLVED",
+   "causality": "NOT RELATED",
+   "sponsorCausality": "NOT RELATED",
+   "action": "DRUG INTERRUPTED",
+   "aware": "2026-04-17",
+   "received": "2026-04-18",
+   "usubjid": "GLV-12-301-102-001",
+   "narrative": ""
+  },
+  {
+   "caseId": "GLV-2026-00302",
+   "subj": "101-001",
+   "term": "Syncope",
+   "onset": "2026-05-07",
+   "end": "2026-05-07",
+   "criteria": [
+    "AESHOSP"
+   ],
+   "outcome": "RECOVERED/RESOLVED",
+   "causality": "RELATED",
+   "sponsorCausality": "POSSIBLY RELATED",
+   "action": "DRUG INTERRUPTED",
+   "aware": "2026-05-07",
+   "received": "2026-05-08",
+   "usubjid": "GLV-12-301-101-001",
+   "narrative": ""
+  },
+  {
+   "caseId": "GLV-2026-00303",
+   "subj": "105-006",
+   "term": "Acute myocardial infarction",
+   "onset": "2026-06-14",
+   "end": "2026-06-14",
+   "criteria": [
+    "AESHOSP",
+    "AESDTH"
+   ],
+   "outcome": "FATAL",
+   "causality": "NOT RELATED",
+   "sponsorCausality": "NOT RELATED",
+   "action": "DRUG WITHDRAWN",
+   "aware": "2026-06-14",
+   "received": "2026-06-15",
+   "usubjid": "GLV-12-301-105-006",
+   "narrative": ""
+  },
+  {
+   "caseId": "GLV-2026-00304",
+   "subj": "102-005",
+   "term": "Renal colic",
+   "onset": "2026-07-15",
+   "end": "2026-07-19",
+   "criteria": [
+    "AESHOSP"
+   ],
+   "outcome": "RECOVERED/RESOLVED",
+   "causality": "NOT RELATED",
+   "sponsorCausality": "NOT RELATED",
+   "action": "DOSE NOT CHANGED",
+   "aware": "2026-07-15",
+   "received": "2026-07-16",
+   "usubjid": "GLV-12-301-102-005",
+   "narrative": ""
+  },
+  {
+   "caseId": "GLV-2026-00305",
+   "subj": "105-001",
+   "term": "Fractured wrist",
+   "onset": "2026-07-17",
+   "end": "2026-08-27",
+   "criteria": [
+    "AESHOSP"
+   ],
+   "outcome": "RECOVERED/RESOLVED",
+   "causality": "NOT RELATED",
+   "sponsorCausality": "NOT RELATED",
+   "action": "DOSE NOT CHANGED",
+   "aware": "2026-07-17",
+   "received": "2026-07-18",
+   "usubjid": "GLV-12-301-105-001",
+   "narrative": ""
+  },
+  {
+   "caseId": "GLV-2026-00306",
+   "subj": "103-017",
+   "term": "Transient ischaemic attack",
+   "onset": "2026-07-18",
+   "end": "2026-07-19",
+   "criteria": [
+    "AESHOSP"
+   ],
+   "outcome": "RECOVERED/RESOLVED",
+   "causality": "NOT RELATED",
+   "sponsorCausality": "NOT RELATED",
+   "action": "DOSE NOT CHANGED",
+   "aware": "2026-07-18",
+   "received": "2026-07-19",
+   "usubjid": "GLV-12-301-103-017",
+   "narrative": ""
+  },
+  {
+   "caseId": "GLV-2026-00307",
+   "subj": "105-011",
+   "term": "Cellulitis left leg",
+   "onset": "2026-08-05",
+   "end": "2026-08-15",
+   "criteria": [
+    "AESHOSP"
+   ],
+   "outcome": "RECOVERED/RESOLVED",
+   "causality": "NOT RELATED",
+   "sponsorCausality": "NOT RELATED",
+   "action": "DRUG INTERRUPTED",
+   "aware": "2026-08-05",
+   "received": "2026-08-06",
+   "usubjid": "GLV-12-301-105-011",
+   "narrative": ""
+  }
+ ]
+}

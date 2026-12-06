@@ -112,6 +112,12 @@ Workbench and IB editions from the Protocol Builder.
   shared classroom server and set missions as assignments; students join with a code and send their
   work; the instructor re-scores it in the browser with this app's own scoring, comments, and sees a
   leaderboard.
+- **Practice on cases from the other apps** (Safety data tab, free practice, not scored for the
+  certificate): load a safety cases file (`csr-studio/safety-cases`) from Pharmacovigilance Detective's
+  Trial cases tab, the PV Intake & Triage Console or the CSR & Narrative Studio, or one of the two
+  samples (HRP-301, GLV-12-301), and decide for each serious case whether it goes in the DSUR's interval
+  line listing of serious adverse reactions and which expedited clock (7 or 15 days) would apply if it
+  were unexpected.
 
 ## Sources
 
