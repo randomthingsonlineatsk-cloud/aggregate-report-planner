@@ -22,7 +22,7 @@ export function PbrerPanels({ d, p, set, setP, who, locked }: { d: Draft; p: Pro
   async function importSignals(f: File) {
     try {
       const { signals, warnings } = parseSignalsFile(await f.text(), p)
-      const reg = [...(p.signals ?? OSTREVIA_SIGNALS).filter((s) => !signals.some((n) => n.id === s.id || n.term === s.term && n.from === s.from)), ...signals]
+      const reg = [...(p.signals ?? OSTREVIA_SIGNALS).filter((s) => !signals.some((n) => n.id === s.id || n.term.toLowerCase() === s.term.toLowerCase())), ...signals]
       setP?.((pp) => ({ ...pp, signals: reg }))
       setX((xx) => ({ ...xx, signals: signalsIn(reg, d.start, d.dlp) }))
       const inside = signalsIn(signals, d.start, d.dlp).length
@@ -41,7 +41,7 @@ export function PbrerPanels({ d, p, set, setP, who, locked }: { d: Draft; p: Pro
           <select className={field} value={x.refVersion ?? ''} onChange={(e) => setX((xx) => ({ ...xx, refVersion: e.target.value || null }))}><option value="">—</option>{ccds.map((v) => <option key={v}>{v}</option>)}</select></label>
         <div className="overflow-x-auto"><table className="w-full text-xs">
           <thead className="text-left text-muted-foreground"><tr><th className="py-1 pr-2">Signal</th><th className="pr-2">Term</th><th className="pr-2">Detected</th><th className="pr-2">Status at the DLP</th><th className="pr-2">Outcome</th><th>From</th></tr></thead>
-          <tbody>{x.signals.map((s) => <tr key={s.id} className="border-t border-border"><td className="py-1 pr-2 font-mono">{s.id}</td><td className="pr-2">{s.term}</td><td className="pr-2">{s.detectedOn}</td><td className="pr-2">{signalStatus(s, d.dlp)}</td><td className="pr-2">{s.outcome ?? 'under evaluation'}</td><td>{s.from}</td></tr>)}</tbody>
+          <tbody>{x.signals.map((s) => <tr key={s.id} className="border-t border-border"><td className="py-1 pr-2 font-mono">{s.id}</td><td className="pr-2">{s.term}{s.cases && <span className={s.casesFound === s.cases.length ? 'block text-[10px] text-lab-cdsco' : 'block text-[10px] text-lab-red'}>{s.casesFound} of {s.cases.length} cases confirmed here</span>}</td><td className="pr-2">{s.detectedOn}</td><td className="pr-2">{signalStatus(s, d.dlp)}</td><td className="pr-2">{s.outcome ?? 'under evaluation'}</td><td>{s.from}</td></tr>)}</tbody>
         </table></div>
         <div className="flex flex-wrap gap-2">
           <button className={btn} onClick={() => fileRef.current?.click()}>Import a Signal Detection Lab file</button>

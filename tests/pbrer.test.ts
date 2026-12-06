@@ -71,6 +71,14 @@ describe('signals and trial data', () => {
     expect(signalsIn(signals, '2026-03-14', '2027-03-13').length).toBe(1)
     expect(() => parseSignalsFile('{"format":"x"}', p)).toThrow()
   })
+  test('the case IDs a signal lists are confirmed in this database (the two apps share it)', () => {
+    const ids = ['OST-2023-00021', 'OST-2023-00033', 'OST-2023-00083', 'OST-2024-00220', 'OST-2025-00310', 'OST-2025-00340', 'OST-2025-00364', 'OST-2025-00443', 'OST-2025-00494', 'OST-2026-00590']
+    const file = (cases: string[]) => JSON.stringify({ format: 'signal-lab/signals', schema: 1, product: { inn: 'lumiravostat' }, dictionary: 'SMD 1.1', signals: [{ id: 'S1', term: 'Pulmonary embolism', source: 'case review', detectedOn: '2025-09-18', status: 'closed', validation: { decision: 'validated', reasons: [], date: '2025-10-02', note: '' }, outcome: 'important identified risk', evaluation: 'x', actions: [], closedOn: '2026-02-20', cases }] })
+    const ok = parseSignalsFile(file(ids), p)
+    expect(ok.signals[0].casesFound).toBe(10); expect(ok.warnings).toEqual([])
+    const bad = parseSignalsFile(file([...ids, 'OST-2099-99999']), p)
+    expect(bad.signals[0].casesFound).toBe(10); expect(bad.warnings[0]).toMatch(/1 of its 11 case/)
+  })
   test('trial exposure grows with the DLP and the RSI change file carries the learner', () => {
     expect(studyExposure('2027-03-13').reduce((s, r) => s + r.lumiravostat, 0)).toBeGreaterThan(studyExposure('2026-03-13').reduce((s, r) => s + r.lumiravostat, 0))
     expect(rsiChangeFile(p, OSTREVIA_RISKS[1], '2026-03-13', who)).toMatchObject({ format: 'aggregate/rsi-change', userId: 'u-test', classId: 'c1' })

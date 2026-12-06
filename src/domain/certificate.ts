@@ -91,7 +91,7 @@ export function reportFile(d: Draft, p: Project) {
     audit: { entries: auditOf(d).entries.length, intact: verifyChain(auditOf(d).entries).ok, lastHash: auditOf(d).entries.at(-1)?.hash ?? null, contentHash: contentHash(d),
       signatures: (r.signatures ?? []).map((s) => ({ by: s.by, meaning: s.meaning, utc: s.utc, version: s.version, method: s.method, valid: sigValid(d, s) })) },
     /** The signals the report evaluates (PBRER section 15 and 16), for the cross-app case chain. */
-    signals: (d.pb?.signals ?? []).map((s) => ({ id: s.id, term: s.term, from: s.from, decision: s.decision, validatedOn: s.validatedOn, closedOn: s.closedOn, outcome: s.outcome, evaluated: !!s.evaluation.trim() })),
+    signals: (d.pb?.signals ?? []).map((s) => ({ id: s.id, term: s.term, from: s.from, decision: s.decision, validatedOn: s.validatedOn, closedOn: s.closedOn, outcome: s.outcome, evaluated: !!s.evaluation.trim(), ...(s.cases ? { cases: s.cases, casesFound: s.casesFound ?? 0 } : {}) })),
     handoffs: d.pb?.handoffs ?? {},
     facts: d.facts,
     ectd: { ...place, title: d.title.replace(/\s*\(draft for mission \w+\)/, ''), fileName: `${p.product.brand.toLowerCase()}-${kind.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${d.dlp}.pdf` },

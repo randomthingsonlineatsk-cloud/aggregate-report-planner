@@ -14,6 +14,8 @@ export type SignalOutcome = 'refuted' | 'important identified risk' | 'important
 export interface PSignal {
   id: string; term: string; source: string; detectedOn: string; validatedOn: string | null; decision: 'validated' | 'not validated' | null
   closedOn: string | null; outcome: SignalOutcome | null; evaluation: string; actions: string[]; from: 'register' | 'signal-lab'
+  /** Case IDs behind the signal, as the Signal Detection Lab listed them, and how many this database confirms. */
+  cases?: string[]; casesFound?: number
 }
 
 export const OSTREVIA_SIGNALS: PSignal[] = [
@@ -35,6 +37,8 @@ export function parseSignalsFile(text: string, p: Project): { signals: PSignal[]
   const prod = j.product as { inn?: string } | undefined
   if (prod?.inn && prod.inn.toLowerCase() !== p.product.inn.toLowerCase()) warnings.push(`The file is for ${prod.inn}; this project is for ${p.product.inn}.`)
   if (j.dictionary && j.dictionary !== 'SMD 1.1') warnings.push(`The file uses ${String(j.dictionary)}; the planner uses SMD 1.1.`)
+  // The two apps hold the same database: confirm each listed case is here, with the same term.
+  const db = new Map(ostreviaCases().map((c) => [c.id, c]))
   const signals = (j.signals as Record<string, unknown>[]).filter((s) => typeof s.term === 'string' && typeof s.id === 'string').map((s): PSignal => {
     const v = s.validation as { decision?: 'validated' | 'not validated'; date?: string; reasons?: string[] } | null
     return {
@@ -42,8 +46,10 @@ export function parseSignalsFile(text: string, p: Project): { signals: PSignal[]
       validatedOn: v?.date ?? null, decision: v?.decision ?? null, closedOn: (s.closedOn as string) ?? (v?.decision === 'not validated' ? v.date ?? null : null),
       outcome: v?.decision === 'not validated' ? 'not validated' : ((s.outcome as SignalOutcome) ?? null),
       evaluation: String(s.evaluation ?? '') || (v?.reasons?.length ? `Reasons: ${v.reasons.join('; ')}.` : ''), actions: Array.isArray(s.actions) ? (s.actions as string[]) : [], from: 'signal-lab',
+      ...(Array.isArray(s.cases) ? { cases: (s.cases as unknown[]).map(String), casesFound: (s.cases as unknown[]).filter((id) => db.get(String(id))?.pt === s.term).length } : {}),
     }
   })
+  for (const s of signals) if (s.cases && s.casesFound !== s.cases.length) warnings.push(`"${s.term}": ${s.cases.length - (s.casesFound ?? 0)} of its ${s.cases.length} case(s) are not in this database with that term.`)
   return { signals, warnings }
 }
 
