@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { TYPE_LABEL, type Report } from './domain/calendar'
 import type { Project } from './domain/project'
-import { buildDraft, checkDraft, draftKey, documentHtml, FACTS, fillFacts, NUM_RULES, promptsLeft, rebuild, sectionHtml, sectionsFor, type Draft } from './domain/reports'
+import { buildDraft, checkDraft, draftKey, NIL_OK, documentHtml, FACTS, fillFacts, NUM_RULES, promptsLeft, rebuild, sectionHtml, sectionsFor, type Draft } from './domain/reports'
 import { PBRER_RULES } from './domain/pbrer'
 import { PbrerPanels } from './PbrerPanels'
 import { DsurPanel } from './DsurPanel'
@@ -80,7 +80,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
           const fs = findings.filter((f) => f.section === s.id)
           return (
             <section key={s.id} className={cn(panel, 'flex flex-col gap-2', fs.some((f) => f.severity === 'high') && 'border-lab-red')}>
-              <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{s.title}{/\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? '') && <span className="ml-2 rounded bg-lab-amber-soft px-1.5 py-0.5 text-[10px] font-normal text-lab-amber">prompt to replace</span>}</h3><button className="text-xs underline" onClick={() => setPreview((x) => ({ ...x, [s.id]: !x[s.id] }))}>{preview[s.id] ? 'Edit' : 'Preview'}</button></div>
+              <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">{s.title}{/\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? '') && <span className="ml-2 rounded bg-lab-amber-soft px-1.5 py-0.5 text-[10px] font-normal text-lab-amber">prompt to replace</span>}{NIL_OK[d.type].includes(s.id) && <span className="ml-2 text-[10px] font-normal text-muted-foreground">"None." is an answer here</span>}</h3><button className="text-xs underline" onClick={() => setPreview((x) => ({ ...x, [s.id]: !x[s.id] }))}>{preview[s.id] ? 'Edit' : 'Preview'}</button></div>
               {preview[s.id] || locked
                 ? <div className="report text-sm" dangerouslySetInnerHTML={{ __html: sectionHtml(d, p, d.sections[s.id] ?? '') }} />
                 : <textarea className={cn(field, 'min-h-28 font-mono text-xs')} value={d.sections[s.id] ?? ''} onChange={(e) => set((x) => ({ ...x, sections: { ...x.sections, [s.id]: e.target.value } }))} />}

@@ -199,6 +199,29 @@ caption{font-weight:bold;text-align:left;padding:2pt 0}.soc td{font-weight:bold;
 
 // ---- rules ----------------------------------------------------------------------------------
 
+/**
+ * Sections where "nothing happened" is a real answer: a short nil statement ("None.", "Not
+ * applicable.") is enough there. Everywhere else the section needs real content.
+ */
+export const NIL_OK: Record<DraftType, string[]> = {
+  PADER: ['actions'],
+  'IN-PSUR': ['actions', 'rsi', 'studies', 'other'],
+  PBRER: ['s3', 's7', 's8', 's9', 's10', 's12', 's13', 's14'],
+  DSUR: ['d3', 'd9', 'd10', 'd12', 'd13', 'd14', 'd15', 'd17'],
+}
+const NIL = /^(none|nil|not applicable|nothing to report)\.?$/i
+const PLACEHOLDER = /\b(TBD|TBC|TODO|to follow|to be added|xxx+|lorem ipsum)\b|^[.\-–— ]+$/i
+
+/** Why a section's text does not count as written, or null if it does (CON-01). */
+export function sectionContent(type: DraftType, s: Section, rendered: string): string | null {
+  const body = rendered.replace(/\[[^\]]*\]/g, '').trim()
+  if (!body) return `"${s.title}" is empty or holds only the template's prompt.`
+  if (PLACEHOLDER.test(body)) return `"${s.title}" holds a placeholder ("${body.match(PLACEHOLDER)?.[0]}"), not content.`
+  if (NIL.test(body)) return NIL_OK[type].includes(s.id) ? null : `"${s.title}" cannot be answered with "${body}": this section always has content.`
+  if (body.length < 12) return `"${s.title}" is too short to say anything ("${body}"). Write a full statement, or "None." where nothing happened.`
+  return null
+}
+
 export interface NumFinding { rule: string; severity: 'high' | 'medium' | 'low'; section?: string; source?: string; message: string }
 export const NUM_RULES = [
   { id: 'NUM-01', severity: 'high', text: 'Interval + previous cumulative = new cumulative for every tabulation row', source: 'E2C(R2) 6' },
@@ -224,8 +247,8 @@ export function checkDraft(d: Draft, p: Project): NumFinding[] {
   const src = sourceFacts(d.type, d.start, d.dlp, p)
   const text = (id: string) => sectionText(d, p, id)
   // CON-01, CON-02
-  for (const s of sectionsFor(d)) if (s.required && text(s.id).replace(/\[[^\]]*\]/g, '').trim().length < 4) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" is empty or holds only the template's prompt.` })
-  for (const s of sectionsFor(d)) if (s.required && text(s.id).replace(/\[[^\]]*\]/g, '').trim().length >= 4 && /\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? '')) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" still holds a prompt in [square brackets]: replace it with your text.` })
+  for (const s of sectionsFor(d)) { if (!s.required) continue; const f = sectionContent(d.type, s, text(s.id)); if (f) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: f }) }
+  for (const s of sectionsFor(d)) if (s.required && !sectionContent(d.type, s, text(s.id)) && /\[[A-Z][^\]]{10,}\]/.test(d.sections[s.id] ?? '')) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" still holds a prompt in [square brackets]: replace it with your text.` })
   for (const s of sectionsFor(d)) if (/\[unknown (field|table)/.test(sectionHtml(d, p, d.sections[s.id] ?? ''))) out.push({ rule: 'CON-01', severity: 'high', section: s.id, message: `"${s.title}" refers to a field or table that does not exist.` })
   if (d.dictionary !== DICTIONARY || d.tab.query.dictionary !== d.dictionary) out.push({ rule: 'CON-02', severity: 'medium', source: 'tabulation', message: `The report states ${d.dictionary}; the tabulation was coded with ${d.tab.query.dictionary}; the database uses ${DICTIONARY}.` })
   // Key figures against the source.

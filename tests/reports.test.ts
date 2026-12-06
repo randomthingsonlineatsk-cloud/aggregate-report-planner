@@ -92,6 +92,16 @@ describe('PADER', () => {
     expect(g.checks.find((c) => c.label.startsWith('Section 2'))?.ok).toBe(false)
     expect(checkDraft(half, p).filter((f) => f.rule === 'CON-01').map((f) => f.section)).toEqual(['alerts'])
   })
+  test('CON-01: "None." only where nothing happening is an answer; placeholders and fragments never count', () => {
+    const msg = (id: string, text: string) => checkDraft({ ...d, sections: { ...d.sections, [id]: text } }, p).filter((f) => f.rule === 'CON-01' && f.section === id).map((f) => f.message)
+    expect(msg('actions', 'None.')).toEqual([])
+    expect(msg('actions', 'Not applicable.')).toEqual([])
+    expect(msg('narrative', 'None.')[0]).toMatch(/cannot be answered/)
+    expect(msg('actions', 'TBD')[0]).toMatch(/placeholder/)
+    expect(msg('actions', 'see above')[0]).toMatch(/too short/)
+    expect(msg('actions', '...')[0]).toMatch(/placeholder/)
+    expect(msg('actions', '')[0]).toMatch(/empty/)
+  })
   test('Word export carries the footer and the tables', () => { const h = documentHtml(d, p); expect(h).toContain('Khan Gulrez Shagufa Fazal Ahmed'); expect(h).toContain('<table') })
 })
 

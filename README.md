@@ -49,7 +49,9 @@ Workbench and IB editions from the Protocol Builder.
 - **Learn**: lesson 2, "Tabulations, exposure, the PADER and the India PSUR".
 - **Prompts**: template text the writer must replace sits in [square brackets]. A section that still
   holds one is flagged (CON-01, high) and marked "prompt to replace", and a report cannot be marked
-  final until every prompt is gone; this applies to the PADER, the India PSUR and the PBRER alike.
+  final until every prompt is gone; this applies to every report. "None." counts only in sections
+  where nothing happening is a real answer (marked in the editor, such as late-breaking information or
+  non-clinical data); placeholders (TBD, TODO, "...") and fragments under 12 characters never count.
 - **Missions P1 and P2**: write the last quarterly PADER (both analysis prompts replaced and the labeling change recorded); fix an India PSUR with eight errors.
 
 ## Phase 3: the PBRER (live)
