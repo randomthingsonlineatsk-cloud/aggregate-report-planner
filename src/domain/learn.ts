@@ -61,6 +61,24 @@ export const LESSONS: Lesson[] = [{
       'In the EU one assessment (the PSUSA) covers every product with the substance. Counting from the procedure start: the rapporteur\'s preliminary assessment at Day 60, the MAH\'s comments by Day 90, an updated report at Day 105, the PRAC recommendation at Day 120 and, for centrally authorised products, the CHMP opinion at Day 134 (CMDh position for national ones). The outcome is maintenance, variation, suspension or revocation; for a centrally authorised product the Commission decision amends the marketing authorisation, normally within 67 days of the opinion.',
     ] },
   ],
+}, {
+  id: 'L4', title: 'The DSUR and its regional parts', minutes: 12,
+  sections: [
+    { heading: 'One report for the development programme', paras: [
+      'ICH E2F\'s development safety update report covers all trials of an investigational drug, once a year, from the development international birth date (the first trial authorisation anywhere), and is due 60 days after its data lock point. Once the drug is authorised the sponsor may lock it on the international birth date instead, so that it shares a DLP with the PBRER.',
+      'Its core: the inventory of trials, cumulative exposure (subjects on the drug, on comparator, and in trials still blinded), a line listing of the serious adverse reactions of the period, a cumulative tabulation of serious adverse events, significant findings, and an overall safety assessment with the important risks.',
+    ] },
+    { heading: 'Blinding', paras: [
+      'A trial that is still blinded at the DLP is presented blinded: its cases appear without the arm, and its subjects count as "blinded" in the exposure, not as drug or placebo. Cases unblinded for expedited reporting (SUSARs) are the exception.',
+    ] },
+    { heading: 'The RSI at the start, region by region', paras: [
+      'Expectedness in the DSUR is judged against the reference safety information in effect at the start of the reporting period. A new IB edition takes effect region by region, so the US and the EU can use different RSI for the same period: an event added in the edition that the US had already adopted is expected there but can still be unexpected against the EU\'s older RSI.',
+    ] },
+    { heading: 'The regional parts', paras: [
+      'United States: FDA accepts the DSUR in place of the IND annual report (21 CFR 312.33), with its items: enrolment by age, sex and race for each study; the IND safety reports submitted; the subjects who died, with the cause; those who dropped out for an adverse event; the general investigational plan for the coming year; and the changes to the Investigator\'s Brochure.',
+      'European Union: the annual safety report of Regulation (EU) 536/2014, Article 43, is a DSUR submitted through CTIS, with the serious adverse reactions assessed against the RSI and the SUSARs they include. India asks for no DSUR; its trials send status reports at the periodicity the permission sets.',
+    ] },
+  ],
 }]
 
 export const QUESTIONS: Question[] = [
@@ -87,4 +105,9 @@ export const QUESTIONS: Question[] = [
   { id: 'q21', lesson: 'L3', q: 'A PSUSA starts on 1 June 2026. When is the PRAC recommendation?', options: ['29 September 2026 (Day 120)', '31 July 2026 (Day 60)', '13 October 2026 (Day 134)', '1 December 2026'], answer: 0, why: 'Day 120 after the start.' },
   { id: 'q22', lesson: 'L3', q: 'A case report is published after the DLP but before the PBRER is finalised and bears on the balance. Where does it go?', options: ['Section 14, late-breaking information', 'Section 11, literature', 'Nowhere until the next report', 'The executive summary only'], answer: 0, why: 'E2C(R2) section 14.' },
   { id: 'q23', lesson: 'L3', q: 'What is section 18.1 about?', options: ['The benefit-risk context: the disease, the medical need and the alternatives', 'The list of signals', 'Exposure', 'Non-clinical data'], answer: 0, why: 'E2C(R2) 18.1.' },
+  { id: 'q24', lesson: 'L4', q: 'A DIBD is 1 November 2021. When is the DSUR with the DLP of 31 October 2026 due?', options: ['30 December 2026', '30 November 2026', '9 January 2027', '31 January 2027'], answer: 0, why: '60 days after the DLP (E2F).' },
+  { id: 'q25', lesson: 'L4', q: 'GLV-12-301 is still blinded at the DLP. How are its 80 dosed subjects shown in the exposure?', options: ['As blinded', 'Two thirds on drug, one third on placebo', 'All on drug', 'Not at all'], answer: 0, why: 'Blinded trials are presented blinded; only unblinded SUSARs are the exception.' },
+  { id: 'q26', lesson: 'L4', q: 'IB edition 3 (adding syncope) took effect in the US on 15 October 2025 and in the EU on 12 November 2025. For a period starting 1 November 2025, is a serious related fainting event expected?', options: ['In the US yes, in the EU no', 'Yes in both', 'No in both', 'In the EU yes, in the US no'], answer: 0, why: 'Each region uses the RSI in effect at the start of the period.' },
+  { id: 'q27', lesson: 'L4', q: 'Which item belongs to the US part of a DSUR used as the IND annual report?', options: ['The subjects who dropped out because of an adverse event', 'The EURD list entry', 'The PSUR Repository receipt', 'Sales by region'], answer: 0, why: '21 CFR 312.33(b).' },
+  { id: 'q28', lesson: 'L4', q: 'How is the EU annual safety report for a trial submitted?', options: ['Through CTIS, in DSUR format', 'Through the PSUR Repository', 'By email to each member state', 'It is not required'], answer: 0, why: 'Regulation (EU) 536/2014, Article 43.' },
 ]

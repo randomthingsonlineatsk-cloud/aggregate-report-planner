@@ -82,7 +82,7 @@ export const postMarketing = (c: SafetyCase) => c.source !== 'study'
 
 export interface Query { kind: string; from: string; to: string; cumulativeFrom: string; filters: string; dictionary: string }
 export interface TabRow { soc: string; pt: string; intS: number; intN: number; cumS: number; cumN: number }
-export interface Tabulation { title: string; query: Query; rows: TabRow[]; total: Omit<TabRow, 'soc' | 'pt'> }
+export interface Tabulation { title: string; query: Query; rows: TabRow[]; total: Omit<TabRow, 'soc' | 'pt'>; /** Column labels; a column without a label is not shown. */ columns?: { intS: string; intN?: string; cumS: string; cumN?: string } }
 
 /** Post-marketing reactions by SOC and PT, interval and cumulative (E2C(R2) 6.3; the India PSUR and PADER use the same shape). */
 export function tabulate(from: string, to: string, cumulativeFrom: string, filter: { region?: Region } = {}): Tabulation {

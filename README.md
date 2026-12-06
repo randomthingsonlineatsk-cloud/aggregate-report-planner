@@ -76,15 +76,32 @@ Workbench and IB editions from the Protocol Builder.
 - **Missions B1 and B2**: write the benefit-risk section of the March 2026 PSUR; respond to the PRAC
   rapporteur's assessment in the PSUSA that follows.
 
+## Phase 4: the DSUR (live)
+
+- **Two products**: switch between Ostrevia (marketed) and Glyvantra (GLV-12, investigational, type 2
+  diabetes; DIBD 1 November 2021, app-made). Each keeps its own project.
+- **Development data**: GLV-12-301's subjects, 119 adverse events and disposition from the CSR &
+  Narrative Studio's SDTM file (the same cases the other apps hold), with GLV-12-201 and the phase 1
+  studies summarised from the Protocol Builder's IB. GLV-12-301 is blinded at the DSUR's DLP and is
+  presented blinded.
+- **DSUR builder**: all ICH E2F sections, one report for both the US IND annual report (enrolment by
+  age, sex and race; IND safety reports; deaths; dropouts for adverse events; investigational plan;
+  IB changes) and the EU annual safety report (serious adverse reactions against the EU RSI and the
+  SUSARs they include), with the RSI in effect at the start of the period in each region.
+- **Rules**: REF-02 by region in the report, REF-03 for RSI changes, CON-06 for the regional parts,
+  and the number rules on the DSUR's tabulation, exposure, deaths and dropouts.
+- **Learn**: lesson 4, "The DSUR and its regional parts".
+- **Mission D1**: fix a DSUR with 15 number mismatches (Glyvantra, 1 November 2025 to 31 October 2026).
+
 ## Sources
 
 ICH E2C(R2) and E2F; GVP Modules V and VII; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;
 21 CFR 314.80 (including (c)(2)(ii) on PADER content), 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
-536/2014 Article 43; NDCT Rules 2019, Fifth Schedule and Third Schedule.
+536/2014 Article 43 and the CTCG Q&A on the RSI; NDCT Rules 2019, Fifth Schedule and Third Schedule.
 
 ## Coming next
 
-Phase 4: DSUR. Phase 5: review, sign-off and hand-offs.
+Phase 5: review, versions and sign-off, the remaining hand-offs, the hub journey step, the certificate and classroom fields.
 
 ## Develop
 

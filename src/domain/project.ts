@@ -39,10 +39,10 @@ export const OSTREVIA_REFS: RefDoc[] = [
   { id: 'ccds-2', kind: 'CCDS', version: '2.0', effective: { ALL: '2025-11-20' }, note: 'As in the Labelling Workbench drift portfolio.', terms: C2 },
   { id: 'ccds-3', kind: 'CCDS', version: '3.0', effective: { ALL: '2026-08-03' }, note: 'Thrombosis added to the core safety information.', terms: C3 },
   { id: 'ccds-4', kind: 'CCDS', version: '4.0', effective: { ALL: '2026-09-15' }, note: 'Hepatitis B reactivation added.', terms: C3 },
-  { id: 'rsi-1', kind: 'RSI', version: 'IB edition 1', effective: { US: '2018-05-04', EU: '2018-07-02', IN: '2019-01-15' }, note: 'First Investigator\'s Brochure (app-made dates).' },
-  { id: 'rsi-2', kind: 'RSI', version: 'IB edition 2', effective: { US: '2024-11-20', EU: '2025-01-28', IN: '2025-02-14' }, note: 'Protocol Builder.' },
-  { id: 'rsi-3', kind: 'RSI', version: 'IB edition 3', effective: { US: '2025-11-15', EU: '2026-01-20', IN: '2026-02-10' }, note: 'Protocol Builder.' },
-  { id: 'rsi-4', kind: 'RSI', version: 'IB edition 4', effective: { US: '2026-10-15', EU: '2026-12-14', IN: '2027-01-11' }, note: 'Released 15 October 2026 (Protocol Builder); EU and India dates planned (app-made).' },
+  { id: 'rsi-1', kind: 'RSI', version: 'IB edition 1', effective: { US: '2018-05-04', EU: '2018-07-02', IN: '2019-01-15' }, note: 'First Investigator\'s Brochure (app-made dates).', terms: ['Upper respiratory tract infection', 'Head pain', 'Acne'] },
+  { id: 'rsi-2', kind: 'RSI', version: 'IB edition 2', effective: { US: '2024-11-20', EU: '2025-01-28', IN: '2025-02-14' }, note: 'Protocol Builder.', terms: ['Upper respiratory tract infection', 'Head pain', 'Acne', 'Herpes zoster', 'Nausea'] },
+  { id: 'rsi-3', kind: 'RSI', version: 'IB edition 3', effective: { US: '2025-11-15', EU: '2026-01-20', IN: '2026-02-10' }, note: 'Protocol Builder.', terms: ['Upper respiratory tract infection', 'Head pain', 'Acne', 'Herpes zoster', 'Nausea', 'Neutropenia', 'Liver enzymes raised'] },
+  { id: 'rsi-4', kind: 'RSI', version: 'IB edition 4', effective: { US: '2026-10-15', EU: '2026-12-14', IN: '2027-01-11' }, note: 'Released 15 October 2026 (Protocol Builder); EU and India dates planned (app-made).', terms: ['Upper respiratory tract infection', 'Head pain', 'Acne', 'Herpes zoster', 'Nausea', 'Neutropenia', 'Liver enzymes raised', 'Pulmonary embolism'] },
   { id: 'smpc-1', kind: 'SmPC', version: '1.0', effective: { EU: '2023-06-20' }, note: 'EU approval.' },
   { id: 'smpc-3', kind: 'SmPC', version: '3.0', effective: { EU: '2026-07-01' }, note: 'Protocol Builder (IB module).' },
   { id: 'uspi-1', kind: 'US label', version: 'March 2023', effective: { US: '2023-03-14' }, note: 'Prescribing information at approval.', terms: C1 },
@@ -70,4 +70,30 @@ export function ostrevia(who: { userId: string; classId: string | null }): Proje
 export function inForce(refs: RefDoc[], kind: RefKind, region: Region, date: string): RefDoc | null {
   const eff = (r: RefDoc) => r.effective[region] ?? r.effective.ALL
   return refs.filter((r) => r.kind === kind && eff(r) && eff(r)! <= date).sort((a, b) => eff(a)!.localeCompare(eff(b)!)).pop() ?? null
+}
+
+/**
+ * Glyvantra (GLV-12), Corvane Metabolics (fictional): investigational, oral, type 2 diabetes. It owes
+ * development reports only: the DSUR (US IND annual report and EU annual safety report) and India
+ * trial status reports. Its DIBD is app-made (GLV-12-101, 1 November 2021); IB edition 4 dates are
+ * the Protocol Builder's, earlier editions app-made. RSI terms are SMD terms (syncope = Fainting).
+ */
+export function glyvantra(who: { userId: string; classId: string | null }): Project {
+  return {
+    format: 'aggregate-planner/project', schema: 1, ...who, savedUtc: new Date().toISOString(),
+    product: { brand: 'Glyvantra', inn: 'glevantrin', code: 'GLV-12', holder: 'Corvane Metabolics (fictional)', type: 'small molecule', formulations: '5 mg and 10 mg film-coated tablets (investigational)', indication: 'Type 2 diabetes, add-on to metformin (investigational)' },
+    dates: { ibd: '', usApproval: '', euApproval: '', indiaApproval: '', dibd: '2021-11-01', indDate: '2021-11-01', trialsEnd: '2027-06-30' },
+    window: { from: '2026-01-01', to: '2028-12-31' },
+    eurdId: '',
+    us: { application: 'NDA', waiver: null },
+    dsur: { basis: 'DIBD', replacesIndAnnualReport: true, euTrials: true },
+    india: { psurExtendedTo: null, tsrStart: '2026-01-14', tsrMonths: 6, tsrDueDays: 30 },
+    refs: [
+      { id: 'glv-rsi-1', kind: 'RSI', version: 'IB edition 1', effective: { US: '2021-11-01', EU: '2022-01-10', IN: '2022-02-01' }, note: 'First IB (app-made dates).', terms: [] },
+      { id: 'glv-rsi-2', kind: 'RSI', version: 'IB edition 2', effective: { US: '2024-10-20', EU: '2024-10-20', IN: '2024-10-20' }, note: 'Before GLV-12-201 results (app-made dates).', terms: ['Hypoglycaemia'] },
+      { id: 'glv-rsi-3', kind: 'RSI', version: 'IB edition 3', effective: { US: '2025-10-15', EU: '2025-11-12', IN: '2025-11-28' }, note: 'Syncope added from GLV-12-201 (app-made dates).', terms: ['Hypoglycaemia', 'Fainting'] },
+      { id: 'glv-rsi-4', kind: 'RSI', version: 'IB edition 4', effective: { US: '2026-09-15', EU: '2026-11-02', IN: '2026-11-20' }, note: 'Protocol Builder (Glyvantra edition 4).', terms: ['Hypoglycaemia', 'Fainting'] },
+    ],
+    overrides: {},
+  }
 }

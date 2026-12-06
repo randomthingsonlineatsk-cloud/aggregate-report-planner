@@ -5,14 +5,16 @@ import { EURD, EURD_PUBLISHED, eurdById, freqLabel } from './domain/eurd'
 import { ics } from './domain/ics'
 import { LESSONS, QUESTIONS } from './domain/learn'
 import { gradeM1, M1, type Row } from './domain/missions'
-import { ostrevia, type GapOption, type Override, type Project, type RefDoc, type RefKind, type Region } from './domain/project'
-import { download, emptyState, exportFile, load, parseFile, save, who, type State } from './domain/store'
+import { type GapOption, type Override, type Project, type RefDoc, type RefKind, type Region } from './domain/project'
+import { download, emptyState, exportFile, load, parseFile, PRODUCTS, projectOf, resetProject, save, switchProduct, who, type State } from './domain/store'
 import { cn } from './lib/utils'
 import { btn, btnPrimary, field, L, panel } from './ui'
 import { DataView } from './DataView'
 import { ReportsView } from './ReportsView'
 import { MissionsP2 } from './MissionsP2'
 import { MissionsP3 } from './MissionsP3'
+import { MissionsP4 } from './MissionsP4'
+import { TrialDataView } from './TrialDataView'
 
 type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'missions'
 const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions']]
@@ -48,6 +50,7 @@ export default function App() {
           <p className="text-sm text-muted-foreground">Plan every periodic safety report a product owes in the US, the EU and India. Fictional products and dates.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <select className={field} aria-label="Product" value={p.product.code} onChange={(e) => setState((s) => switchProduct(s, e.target.value, me))}>{PRODUCTS.map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select>
           <button className={btn} onClick={() => download(`aggregate-planner-${p.product.brand.toLowerCase()}-${today()}.json`, JSON.stringify(exportFile(state), null, 2))}>Export project</button>
           <button className={btn} onClick={() => fileRef.current?.click()}>Import project</button>
           <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = '' }} />
@@ -62,16 +65,17 @@ export default function App() {
         ))}
       </nav>
       <main className="min-w-0 flex-1">
-        {tab === 'setup' && <Setup p={p} setP={setP} reset={() => setP(() => ostrevia(me))} />}
+        {tab === 'setup' && <Setup p={p} setP={setP} reset={() => setP(() => resetProject(p.product.code, me))} />}
         {tab === 'eurd' && <EurdList p={p} setP={setP} />}
         {tab === 'calendar' && <Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} />}
-        {tab === 'data' && <DataView p={p} />}
+        {tab === 'data' && (p.product.code === 'GLV-12' ? <TrialDataView p={p} /> : <DataView p={p} />)}
         {tab === 'reports' && <ReportsView p={p} setP={setP} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
         {tab === 'learn' && <Learn quiz={state.quiz} setAnswer={(q, a) => setState((s) => ({ ...s, quiz: { ...s.quiz, [q]: a } }))} />}
         {tab === 'missions' && <div className="flex flex-col gap-4">
           <Missions rows={state.m1} setRows={(f) => setState((s) => ({ ...s, m1: f(s.m1) }))} passed={state.missionsPassed} pass={(id) => setState((s) => ({ ...s, missionsPassed: [...new Set([...s.missionsPassed, id])] }))} />
-          <MissionsP2 p={p} state={state} setState={setState} who={me} goReports={() => setTab('reports')} />
-          <MissionsP3 p={p} state={state} setState={setState} goReports={() => setTab('reports')} />
+          <MissionsP2 p={projectOf(state, 'HRP-4417', me)} state={state} setState={setState} who={me} goReports={() => setTab('reports')} />
+          <MissionsP3 p={projectOf(state, 'HRP-4417', me)} state={state} setState={setState} goReports={() => setTab('reports')} />
+          <MissionsP4 p={projectOf(state, 'GLV-12', me)} state={state} setState={setState} who={me} />
         </div>}
       </main>
       <footer className="border-t border-border pt-3 text-xs text-muted-foreground">
@@ -92,7 +96,7 @@ function Setup({ p, setP, reset }: { p: Project; setP: (f: (p: Project) => Proje
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section className={panel}>
-        <div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-semibold">Product</h2><button className={btn} onClick={() => { if (confirm('Replace the project with the Ostrevia example? Your edits are lost.')) reset() }}>Reset to Ostrevia</button></div>
+        <div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-semibold">Product</h2><button className={btn} onClick={() => { if (confirm(`Reset ${p.product.brand} to the worked example? Your edits are lost.`)) reset() }}>Reset to the example</button></div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {(['brand', 'inn', 'code', 'holder', 'formulations', 'indication'] as const).map((k) => <L key={k} label={{ brand: 'Brand', inn: 'INN', code: 'Code', holder: 'Holder', formulations: 'Formulations', indication: 'Indication' }[k]}><input className={field} value={p.product[k]} onChange={(e) => set('product', { [k]: e.target.value })} /></L>)}
           <L label="Product type"><select className={field} value={p.product.type} onChange={(e) => set('product', { type: e.target.value as Project['product']['type'] })}>{['small molecule', 'biological', 'generic', 'fixed combination'].map((t) => <option key={t}>{t}</option>)}</select></L>

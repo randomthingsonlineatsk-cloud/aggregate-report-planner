@@ -33,7 +33,7 @@ export function PbrerPanels({ d, p, set, setP, who, locked }: { d: Draft; p: Pro
   const rmp = (id: string, f: (r: RmpItem) => RmpItem) => setX((xx) => ({ ...xx, rmp: { ...xx.rmp, [id]: f(xx.rmp[id] ?? { safetySpec: false, pvPlan: false, measures: '', regulatorAction: '' }) } }))
   const [wording, setWording] = useState('Venous thromboembolism, including pulmonary embolism and deep vein thrombosis, has been reported in patients treated with lumiravostat. Use with caution in patients with risk factors for venous thromboembolism. If clinical features of venous thromboembolism occur, stop treatment and evaluate promptly.')
   return (
-    <fieldset disabled={locked} className="flex flex-col gap-4">
+    <fieldset disabled={locked} className="min-w-0 flex flex-col gap-4">
       {msg && <p className="rounded-md border border-border bg-secondary px-3 py-2 text-sm" role="status">{msg}</p>}
       <section className={cn(panel, 'flex flex-col gap-2')}>
         <h3 className="text-sm font-semibold">Reference safety information and signals</h3>

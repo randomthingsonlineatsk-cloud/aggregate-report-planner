@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { TYPE_LABEL, type Report } from './domain/calendar'
 import type { Project } from './domain/project'
-import { buildDraft, checkDraft, documentHtml, FACTS, fillFacts, NUM_RULES, promptsLeft, rebuild, sectionHtml, sectionsFor, type Draft } from './domain/reports'
+import { buildDraft, checkDraft, draftKey, documentHtml, FACTS, fillFacts, NUM_RULES, promptsLeft, rebuild, sectionHtml, sectionsFor, type Draft } from './domain/reports'
 import { PBRER_RULES } from './domain/pbrer'
 import { PbrerPanels } from './PbrerPanels'
+import { DsurPanel } from './DsurPanel'
+import { DSUR_RULES } from './domain/dsur'
 import { dataEnd } from './domain/safety'
 import { download } from './domain/store'
 import { btn, btnPrimary, field, panel } from './ui'
@@ -12,24 +14,24 @@ import { cn } from './lib/utils'
 type Who = { userId: string; classId: string | null }
 
 export function ReportsView({ p, setP, expected, drafts, setDrafts, who }: { p: Project; setP?: (f: (p: Project) => Project) => void; expected: Report[]; drafts: Record<string, Draft>; setDrafts: (f: (d: Record<string, Draft>) => Record<string, Draft>) => void; who: Who }) {
-  const list = expected.filter((r) => ['PADER', 'PADER-1x', 'IN-PSUR', 'PBRER', 'PSUR'].includes(r.type)).sort((a, b) => b.dlp.localeCompare(a.dlp))
+  const list = expected.filter((r) => ['PADER', 'PADER-1x', 'IN-PSUR', 'PBRER', 'PSUR', 'DSUR', 'INDAR'].includes(r.type) || (r.type === 'ASR' && !expected.some((x) => x.type === 'DSUR' && x.dlp === r.dlp))).sort((a, b) => b.dlp.localeCompare(a.dlp))
   const [open, setOpen] = useState<string | null>(null)
   const d = open ? drafts[open] : null
   if (d) return <DraftEditor d={d} p={p} setP={setP} who={who} set={(f) => setDrafts((x) => ({ ...x, [d.calId]: f(x[d.calId]) }))} close={() => setOpen(null)} remove={() => { if (confirm('Delete this draft?')) { setDrafts((x) => { const y = { ...x }; delete y[d.calId]; return y }); setOpen(null) } }} />
   return (
     <section className={panel}>
-      <h2 className="mb-1 font-semibold">Reports: PBRER, PADER and India PSUR</h2>
-      <p className="mb-3 text-xs text-muted-foreground">From the calendar. The database runs to {dataEnd()} and grows by itself: each time the app opens it adds the cases received up to the end of the last full month, so a report becomes writable once its data lock point has passed and that month has ended. The DSUR builder comes in the next phase.</p>
+      <h2 className="mb-1 font-semibold">Reports: {p.product.brand}</h2>
+      <p className="mb-3 text-xs text-muted-foreground">From the calendar. The database runs to {dataEnd()} and grows by itself: each time the app opens it adds the cases received up to the end of the last full month, so a report becomes writable once its data lock point has passed and that month has ended. One DSUR serves both the US IND annual report and the EU annual safety report.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1 pr-2">Report</th><th className="pr-2">Interval</th><th className="pr-2">Due</th><th className="pr-2">Draft</th><th /></tr></thead>
           <tbody>{list.map((r) => {
-            const dr = drafts[r.id]
+            const k = draftKey(p, r), dr = drafts[k]
             return (
-              <tr key={r.id} className="border-t border-border">
-                <td className="py-1 pr-2">{TYPE_LABEL[r.type]}</td><td className="pr-2 whitespace-nowrap">{r.start} to {r.dlp}</td><td className="pr-2">{r.due}</td>
+              <tr key={k} className="border-t border-border">
+                <td className="py-1 pr-2">{r.type === 'DSUR' && expected.some((x) => x.type === 'ASR' && x.dlp === r.dlp) ? 'DSUR (US IND annual report and EU annual safety report)' : TYPE_LABEL[r.type]}</td><td className="pr-2 whitespace-nowrap">{r.start} to {r.dlp}</td><td className="pr-2">{r.due}</td>
                 <td className="pr-2 text-xs">{dr ? `${dr.status}, ${checkDraft(dr, p).filter((f) => f.severity === 'high').length} high findings` : '—'}</td>
-                <td>{r.dlp > dataEnd() ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(r.id)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [r.id]: buildDraft(r, p, who) })); setOpen(r.id) }}>Start</button>}</td>
+                <td>{r.dlp > dataEnd() ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(k)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [k]: buildDraft(r, p, who) })); setOpen(k) }}>Start</button>}</td>
               </tr>
             )
           })}</tbody>
@@ -43,8 +45,8 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
   const findings = useMemo(() => checkDraft(d, p), [d, p])
   const [editTables, setEditTables] = useState(false)
   const [preview, setPreview] = useState<Record<string, boolean>>({})
-  const fieldKeys = ['product', 'holder', 'start', 'dlp', 'dictionary', ...FACTS[d.type].map((f) => f.key), ...(d.type === 'IN-PSUR' ? ['usApproval', 'euApproval', 'indiaApproval', 'insertVersion'] : []), ...(d.type === 'PBRER' ? ['ibd', 'formulations', 'indication', 'refVersion', 'refChanges', 'brMethod', 'literatureScreened', 'literatureIncluded', 'usIcsrs', 'usLabelChanges', 'usLabelAtDlp', 'usApproval', 'euApproval', 'indiaApproval'] : [])]
-  const tablesFor = d.type === 'PADER' ? ['tabulation', 'alerts', 'index'] : d.type === 'PBRER' ? ['tabulation', 'exposure', 'studyExposure', 'studySaes', 'signals', 'risks', 'rmp', 'literature', 'benefits', 'effects', 'usIcsrs'] : ['tabulation', 'exposure', 'listing']
+  const fieldKeys = ['product', 'holder', 'start', 'dlp', 'dictionary', ...FACTS[d.type].map((f) => f.key), ...(d.type === 'IN-PSUR' ? ['usApproval', 'euApproval', 'indiaApproval', 'insertVersion'] : []), ...(d.type === 'DSUR' ? ['dibd', 'indication', 'approvalStatus', 'rsiAtStart', 'rsiChanges', 'rsiEu', 'marketingExposure', 'marketingFindings'] : []), ...(d.type === 'PBRER' ? ['ibd', 'formulations', 'indication', 'refVersion', 'refChanges', 'brMethod', 'literatureScreened', 'literatureIncluded', 'usIcsrs', 'usLabelChanges', 'usLabelAtDlp', 'usApproval', 'euApproval', 'indiaApproval'] : [])]
+  const tablesFor = d.type === 'DSUR' ? ['inventory', 'devExposure', 'sars', 'tabulation', 'deaths', 'dropouts', 'usStudyInfo', 'euSars'] : d.type === 'PADER' ? ['tabulation', 'alerts', 'index'] : d.type === 'PBRER' ? ['tabulation', 'exposure', 'studyExposure', 'studySaes', 'signals', 'risks', 'rmp', 'literature', 'benefits', 'effects', 'usIcsrs'] : ['tabulation', 'exposure', 'listing']
   const print = () => { const w = window.open('', '_blank'); if (!w) return; w.document.write(documentHtml(d, p)); w.document.close(); w.focus(); setTimeout(() => w.print(), 300) }
   const locked = d.status === 'final'
   return (
@@ -62,7 +64,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
             </div>
           </div>
           {!locked && promptsLeft(d).length > 0 && <p className="rounded-md bg-lab-amber-soft px-3 py-2 text-xs">{promptsLeft(d).length} section{promptsLeft(d).length === 1 ? '' : 's'} still hold{promptsLeft(d).length === 1 ? 's' : ''} a prompt in [square brackets] ({promptsLeft(d).map((x) => x.title.split('. ')[0]).join(', ')}). Replace each with your own text; the report cannot be marked final until you do.</p>}
-          <fieldset disabled={locked} className="flex flex-col gap-3">
+          <fieldset disabled={locked} className="min-w-0 flex flex-col gap-3">
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold">Key figures</h3>{!hideFill && <button className={btn} onClick={() => set((x) => fillFacts(x, p))}>Fill from the data</button>}</div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -72,6 +74,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
             <label className="flex max-w-xs flex-col gap-1 text-xs">Dictionary stated in the report<input className={field} value={d.dictionary} onChange={(e) => set((x) => ({ ...x, dictionary: e.target.value }))} /></label>
           </fieldset>
         </section>
+        {d.ds && <DsurPanel d={d} p={p} set={set} locked={locked} />}
         {d.pb && <PbrerPanels d={d} p={p} set={set} setP={setP} who={who ?? { userId: d.userId, classId: d.classId }} locked={locked} />}
         {sectionsFor(d).map((s) => {
           const fs = findings.filter((f) => f.section === s.id)
@@ -98,7 +101,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
         <section className={cn(panel, 'lg:sticky lg:top-4')}>
           <h3 className="mb-2 text-sm font-semibold">Checks ({findings.length})</h3>
           {findings.length ? <ul className="flex flex-col gap-1 text-xs">{findings.map((f, i) => <li key={i} className={cn('rounded px-2 py-1', f.severity === 'high' ? 'bg-lab-red-soft' : 'bg-lab-amber-soft')}><b>{f.rule}</b>{f.section ? ` (${sectionsFor(d).find((s) => s.id === f.section)?.title.split('. ')[0]})` : f.source ? ` (${f.source})` : ''} {f.message}</li>)}</ul> : <p className="text-sm text-muted-foreground">No problems found.</p>}
-          <details className="mt-3 text-xs text-muted-foreground"><summary className="cursor-pointer">The rules</summary><ul className="mt-1 flex flex-col gap-1">{[...NUM_RULES, ...(d.pb ? PBRER_RULES : [])].map((x) => <li key={x.id}><b>{x.id}</b> ({x.severity}) {x.text}. <i>{x.source}</i></li>)}</ul></details>
+          <details className="mt-3 text-xs text-muted-foreground"><summary className="cursor-pointer">The rules</summary><ul className="mt-1 flex flex-col gap-1">{[...NUM_RULES, ...(d.pb ? PBRER_RULES : []), ...(d.ds ? DSUR_RULES : [])].map((x) => <li key={x.id}><b>{x.id}</b> ({x.severity}) {x.text}. <i>{x.source}</i></li>)}</ul></details>
         </section>
       </aside>
     </div>
@@ -116,11 +119,11 @@ function SnapshotEditor({ d, set }: { d: Draft; set: (f: (d: Draft) => Draft) =>
           <tbody>{d.tab.rows.map((r, i) => <tr key={r.pt}><td className="pr-2">{r.pt}</td><td className="pr-2">{n(r.intS, (v) => cell(i, 'intS', v))}</td><td className="pr-2">{n(r.intN, (v) => cell(i, 'intN', v))}</td><td className="pr-2">{n(r.cumS, (v) => cell(i, 'cumS', v))}</td><td>{n(r.cumN, (v) => cell(i, 'cumN', v))}</td></tr>)}
             <tr className="font-semibold"><td className="pr-2">Total</td><td className="pr-2">{n(d.tab.total.intS, (v) => tot('intS', v))}</td><td className="pr-2">{n(d.tab.total.intN, (v) => tot('intN', v))}</td><td className="pr-2">{n(d.tab.total.cumS, (v) => tot('cumS', v))}</td><td>{n(d.tab.total.cumN, (v) => tot('cumN', v))}</td></tr></tbody></table>
       </div>
-      <div className="flex flex-wrap items-end gap-3 text-xs">
+      {d.type !== 'DSUR' && <div className="flex flex-wrap items-end gap-3 text-xs">
         <label className="flex flex-col gap-1">Exposure: DDD (mg){n(d.exposure.ddd, (v) => set((x) => ({ ...x, exposure: { ...x.exposure, ddd: v } })))}</label>
         <label className="flex flex-col gap-1">Patient-years stated{n(d.exposure.patientYears, (v) => set((x) => ({ ...x, exposure: { ...x.exposure, patientYears: v } })))}</label>
         <button className={btn} onClick={() => set((x) => { const e = x.exposure; const pd = e.lines.reduce((s, l) => s + (l.units * l.strengthMg) / e.ddd, 0); return { ...x, exposure: { ...e, patientDays: Math.round(pd), patientYears: Math.round(pd / 365.25) } } })}>Recalculate patient-years</button>
-      </div>
+      </div>}
       {d.type === 'PADER' && <label className="flex flex-col gap-1 text-xs">Index case IDs (one per line)<textarea className={cn(field, 'min-h-24 font-mono text-xs')} value={d.index.join('\n')} onChange={(e) => set((x) => ({ ...x, index: e.target.value.split(/\s+/).filter(Boolean) }))} /></label>}
     </div>
   )

@@ -6,6 +6,7 @@ import { ostrevia, type Project } from './project'
 import { addDays as addD } from './dates'
 import { ALTERNATIVES, EVIDENCE, names } from './pbrer'
 import { buildDraft, checkDraft, fillFacts, SECTIONS, sectionText, sourceFacts, type Draft } from './reports'
+import { dsurPart as dsurPartFor } from './dsur'
 
 export interface Row { id: string; type: ReportType; dlp: string; due: string }
 export interface Check { label: string; ok: boolean; points: number }
@@ -245,4 +246,65 @@ export function gradeB2(a: B2Answer, p: Project): Result {
   checks.push({ label: 'How the outcome takes effect for a centrally authorised product', ok: a.implement === 0, points: 2 })
   checks.push({ label: 'The next EU PSUR data lock point (the EURD list amendment of 20 May 2026 applies from 20 November 2026)', ok: a.nextDlp === '2029-03-13', points: 1 })
   return total(checks, B2.pass)
+}
+
+// ---- Phase 4 mission --------------------------------------------------------------------------
+
+export const D1 = {
+  id: 'D1', title: 'Fix a DSUR with 15 number mismatches', pass: 80, dlp: '2026-10-31',
+  brief: [
+    'Glyvantra\'s fifth DSUR (1 November 2025 to 31 October 2026) is due on 30 December 2026. A colleague drafted it; 15 numbers disagree with the study data or with each other.',
+    'Switch the product to Glyvantra to look at the trial data, then load the draft below. Fix each number at its source: a key figure, a sentence, a tabulation cell, the exposure table, the list of deaths or the dropouts.',
+    'GLV-12-301 is still blinded at the data lock point, so its cases are presented blinded.',
+  ],
+}
+
+const COLLEAGUE: Record<string, string> = {
+  exec: 'This DSUR covers {{product}} from {{start}} to {{dlp}}, the data lock point; the development international birth date is {{dibd}}. {{trialsOngoing}} trials were ongoing and {{trialsCompleted}} completed during the period. Cumulatively {{subjectsDrug}} subjects have received the investigational drug in unblinded trials and {{subjectsBlinded}} are enrolled in blinded trials. In the period, {{saesInterval}} serious adverse events were reported, {{sarsInterval}} of them serious adverse reactions; {{deathsInterval}} subjects died and {{dropoutsAe}} stopped because of an adverse event. There were 37 hypoglycaemia episodes. The safety profile is unchanged and the trials continue.',
+  d3: 'No action was taken for safety reasons by the sponsor, regulators, ethics committees or the data monitoring committee.',
+  d8: '8.1 Completed clinical trials: none in the period.\n\n8.2 Ongoing clinical trials: GLV-12-301 enrolled its last subject in March 2026 and remains blinded; the data monitoring committee reviewed unblinded data in July 2026 and recommended that the study continue unchanged.\n\n8.3 Long-term follow-up: none.\n\n8.4 Other therapeutic use of the investigational drug: none.\n\n8.5 New safety data related to combination therapies: not applicable.',
+  d9: 'None.', d10: 'None.', d12: 'No new non-clinical safety findings.', d13: 'No significant safety findings were published.', d14: 'None.', d15: 'None.', d17: 'None.',
+  d16us: 'Enrolment by age, sex and race in ongoing studies:\n\n{{table:usStudyInfo}}\n\nIND safety reports submitted in the period: {{indSafetyReports}}.\n\nSubjects who died during participation in an investigation:\n\n{{table:deaths}}\n\nSubjects who dropped out because of an adverse event:\n\n{{table:dropouts}}\n\nGeneral investigational plan for the coming year: complete GLV-12-301, lock its database and start the 52-week extension GLV-12-302.\n\nChanges to the Investigator\'s Brochure: edition 4 (15 September 2026) updated the RSI frequencies with GLV-12-301 data.',
+  d18: '18.1 Evaluation of the risks: fainting and hypoglycaemia remain the main risks and match the RSI. One fatal myocardial infarction in GLV-12-301 was assessed as not related. In all, 2 subjects died in the programme.\n\n18.2 Benefit-risk considerations: the benefit-risk balance of the trials remains acceptable.',
+  d19: 'Important identified risks: hypoglycaemia; fainting (syncope). Important potential risk: orthostatic hypotension (non-clinical).',
+  d20: 'The safety profile of GLV-12 is unchanged. No change to the RSI or to the trials is proposed.',
+}
+
+/** The colleague's draft: tables and text built from the data, then 15 planted number mismatches. */
+export function d1Draft(p: Project, who: { userId: string; classId: string | null }): Draft {
+  const cal = generate(p).find((r) => r.type === 'DSUR' && r.dlp === D1.dlp)!
+  let d = fillFacts(buildDraft(cal, p, who), p)
+  d = { ...d, id: 'mission-D1', title: `${d.title} (draft for mission D1)`, sections: { ...d.sections, ...COLLEAGUE } }
+  const s = d.facts as Record<string, number>
+  d.facts = { ...d.facts, saesInterval: s.saesInterval + 2, sarsInterval: s.sarsInterval + 1, deathsInterval: 0, dropoutsAe: s.dropoutsAe + 1, subjectsDrug: s.subjectsDrug + 40, subjectsBlinded: s.subjectsBlinded + 1, susarsEu: 0, trialsOngoing: s.trialsOngoing + 1 }
+  const rows = d.tab.rows.map((r) => ({ ...r })), i = rows.findIndex((r) => r.pt === 'Fainting')
+  rows[i] = { ...rows[i], cumS: rows[i].cumS + 1 }
+  d.tab = { ...d.tab, rows, total: { ...d.tab.total, cumS: d.tab.total.cumS + 1, intS: d.tab.total.intS - 1 } }
+  const ds = d.ds!
+  d.ds = { ...ds, inventory: ds.inventory.map((t) => (t.id === 'GLV-12-201' ? { ...t, drug: t.drug + t.comparator } : t)), deaths: [], dropouts: [...ds.dropouts, ds.dropouts[0]] }
+  return d
+}
+
+export function d1Errors(d: Draft, p: Project) {
+  const src = sourceFacts('DSUR', d.start, d.dlp, p)
+  const f = checkDraft(d, p)
+  const fresh = dsurPartFor(p, d.start, d.dlp)
+  const fact = (k: string, label: string) => ({ label, fixed: d.facts[k] === src[k] })
+  return [
+    fact('saesInterval', 'Serious adverse events in the period'), fact('sarsInterval', 'Serious adverse reactions in the period'), fact('deathsInterval', 'Deaths in the period'),
+    fact('dropoutsAe', 'Dropouts for adverse events'), fact('subjectsDrug', 'Subjects on the investigational drug'), fact('subjectsBlinded', 'Subjects in blinded trials (dosed by the DLP, not randomised)'),
+    fact('susarsEu', 'SUSARs against the EU RSI at the start'), fact('trialsOngoing', 'Trials ongoing at the DLP'),
+    { label: 'Tabulation: cumulative = previous cumulative + period (NUM-01)', fixed: !f.some((x) => x.rule === 'NUM-01') },
+    { label: 'Tabulation: the period total adds up (NUM-03)', fixed: d.tab.total.intS === d.tab.rows.reduce((t, r) => t + r.intS, 0) && d.tab.total.cumS === d.tab.rows.reduce((t, r) => t + r.cumS, 0) },
+    { label: 'Exposure table: GLV-12-201 subjects on the drug', fixed: d.ds?.inventory.find((t) => t.id === 'GLV-12-201')?.drug === fresh.inventory.find((t) => t.id === 'GLV-12-201')?.drug },
+    { label: 'The list of deaths', fixed: JSON.stringify(d.ds?.deaths) === JSON.stringify(fresh.deaths) },
+    { label: 'The dropout list (each subject once)', fixed: d.ds?.dropouts.length === fresh.dropouts.length && new Set(d.ds?.dropouts.map((v) => v.subject)).size === fresh.dropouts.length },
+    { label: 'Deaths cited in section 18 (NUM-04)', fixed: !f.some((x) => x.rule === 'NUM-04' && x.section === 'd18') },
+    { label: 'Every number in the executive summary is supported (NUM-05)', fixed: !f.some((x) => x.rule === 'NUM-05') },
+  ]
+}
+
+export function gradeD1(d: Draft | null | undefined, p: Project): Result {
+  if (!d) return total(d1Errors(d1Draft(p, { userId: '', classId: null }), p).map((e) => ({ label: e.label, ok: false, points: 1 })), D1.pass)
+  return total(d1Errors(d, p).map((e) => ({ label: e.label, ok: e.fixed, points: 1 })), D1.pass)
 }
