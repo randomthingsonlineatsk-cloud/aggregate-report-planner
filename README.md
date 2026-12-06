@@ -119,7 +119,7 @@ Workbench and IB editions from the Protocol Builder.
   line listing of serious adverse reactions and which expedited clock (7 or 15 days) would apply if it
   were unexpected.
 
-## Phase 6: running the reporting function (being built)
+## Phase 6: running the reporting function (live)
 
 - **Production plan** (Production tab): every report due in the next 12 months is planned backwards
   from its due date (data extraction after the DLP, database outputs, other inputs, first draft,
@@ -184,6 +184,10 @@ Workbench and IB editions from the Protocol Builder.
   evaluates, so the hub can follow one signal from the PV Intake & Triage Console and the Signal
   Detection Lab, through the signed-off PSUR here, to the Labelling Workbench's label change and the
   eCTD Dossier Builder's dossier.
+- **Timed exam** (Missions tab, practice): write a PADER for one quarter (30 minutes) or an India
+  PSUR for six months (45 minutes) against the clock, with the key figures empty and "Fill from the
+  data" off. Scored on the key figures (60), the sections written (30) and no high number findings
+  (10); a late submission is halved.
 
 ## Sources
 
