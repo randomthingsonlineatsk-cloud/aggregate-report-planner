@@ -188,6 +188,13 @@ Workbench and IB editions from the Protocol Builder.
   PSUR for six months (45 minutes) against the clock, with the key figures empty and "Fill from the
   data" off. Scored on the key figures (60), the sections written (30) and no high number findings
   (10); a late submission is halved.
+- **Lesson 5 and a second certificate**: "Running the reporting function" (planning, audit trails and
+  e-signatures, CAPA, more regions, bridging reports, questions from regulators) with eight quiz
+  questions. A second certificate, "Running the periodic reporting function" (code `ARO-`, its own
+  Skills Passport record), asks for the lesson 5 quiz, an inspection closed with 80% of the evidence
+  found and no critical or major finding, a root cause and CAPA for every late report, a timed exam on
+  time with 80% or more, and a regulator's letter answered on time with no findings. The first
+  certificate is unchanged: it still counts lessons 1 to 4.
 
 ## Sources
 

@@ -18,6 +18,9 @@ const NOTICE = 'Portfolio certificate from a training app. Not an accreditation.
 
 export { hash }
 
+/** Certificate 1 covers lessons 1 to 4; lesson 5 belongs to the second certificate. */
+const CORE = LESSONS.filter((l) => ['L1', 'L2', 'L3', 'L4'].includes(l.id))
+
 export const MISSION_IDS = ['M1', 'P1', 'P2', 'B1', 'B2', 'D1']
 export const MISSION_TITLES: Record<string, string> = {
   M1: 'Build a 3-year calendar for a product approved in three regions', P1: 'Write the last quarterly PADER', P2: 'Fix an India PSUR with eight errors',
@@ -33,14 +36,14 @@ export interface Cert { eligible: boolean; basis: string; code: string; criteria
 
 export function certificate(passed: string[], quiz: Record<string, number>, signedReports: number, learner: { name: string; userId: string }): Cert {
   const done = MISSION_IDS.filter((id) => passed.includes(id))
-  const quizzes = LESSONS.filter((l) => quizPassed(quiz, l.id)).length
+  const quizzes = CORE.filter((l) => quizPassed(quiz, l.id)).length
   const criteria = [
     ...MISSION_IDS.map((id) => ({ label: `${id} ${MISSION_TITLES[id]} passed`, met: passed.includes(id) })),
-    { label: `All ${LESSONS.length} lesson quizzes passed (80% or more right)`, met: quizzes === LESSONS.length },
+    { label: `The quizzes of lessons 1 to ${CORE.length} passed (80% or more right)`, met: quizzes === CORE.length },
     { label: 'At least one report taken through review and sign-off (REV-01)', met: signedReports > 0 },
     { label: 'Your name entered', met: !!learner.name.trim() },
   ]
-  const basis = `${learner.name.trim().toLowerCase()}|${done.join(',')}|quiz:${quizzes}/${LESSONS.length}|signed:${signedReports}|${learner.userId}`
+  const basis = `${learner.name.trim().toLowerCase()}|${done.join(',')}|quiz:${quizzes}/${CORE.length}|signed:${signedReports}|${learner.userId}`
   const h = hash(basis).slice(-10).toUpperCase()
   return { eligible: criteria.every((c) => c.met), basis, code: `ARP-${h.slice(0, 5)}-${h.slice(5)}`, criteria, passed: done, quizzes, signed: signedReports }
 }
@@ -98,4 +101,47 @@ export function reportFile(d: Draft, p: Project) {
     html: documentHtml(d, p),
   }
   return { ...file, seal: sealOf(file) }
+}
+
+// ---- the second certificate: running the periodic reporting function ---------------------------
+
+export const OPS_APP_ID = 'aggregate-report-planner-ops'
+export const OPS_NAME = 'Aggregate Report Planner: running the reporting function'
+export interface OpsInputs {
+  quiz: Record<string, number>
+  inspection: { closed: boolean; right: number; total: number; critical: number; major: number } | null
+  late: { total: number; handled: number }
+  exam: { score: number; late: boolean } | null
+  replies: number
+}
+export function opsCertificate(x: OpsInputs, learner: { name: string; userId: string }): Cert {
+  const q5 = quizPassed(x.quiz, 'L5'), i = x.inspection
+  const inspOk = !!i && i.closed && i.total > 0 && i.right / i.total >= 0.8 && i.critical === 0 && i.major === 0
+  const criteria = [
+    { label: 'Lesson 5 quiz passed (80% or more right)', met: q5 },
+    { label: 'An inspection closed with 80% of the evidence found and no critical or major finding', met: inspOk },
+    { label: 'Every late or overdue report in the last 12 months has a root cause and a CAPA (at least one handled)', met: x.late.handled > 0 && x.late.handled === x.late.total },
+    { label: 'A timed exam submitted on time with 80% or more', met: !!x.exam && !x.exam.late && x.exam.score >= 80 },
+    { label: 'A letter from a regulator answered on time with no findings', met: x.replies > 0 },
+    { label: 'Your name entered', met: !!learner.name.trim() },
+  ]
+  const basis = `${learner.name.trim().toLowerCase()}|ops|L5:${q5 ? 1 : 0}|insp:${i ? `${i.right}/${i.total}:${i.critical + i.major}` : '-'}|capa:${x.late.handled}/${x.late.total}|exam:${x.exam ? x.exam.score : '-'}|rfi:${x.replies}|${learner.userId}`
+  const h = hash(basis).slice(-10).toUpperCase()
+  return { eligible: criteria.every((c) => c.met), basis, code: `ARO-${h.slice(0, 5)}-${h.slice(5)}`, criteria, passed: [], quizzes: q5 ? 1 : 0, signed: 0 }
+}
+export function opsPassportRecord(c: Cert, learner: { name: string; userId: string; classId: string | null }, issued = new Date().toISOString().slice(0, 10)) {
+  const rec = {
+    kind: PASSPORT_KIND, schema: 1, app: OPS_APP_ID, appName: OPS_NAME, certificate: 'Running the periodic safety reporting function', appUrl: APP_URL,
+    name: learner.name.trim(), userId: learner.userId, classId: learner.classId, issued, alg: 'cyrb53', basis: c.basis, code: c.code, criteria: c.criteria, notice: NOTICE,
+  }
+  return { ...rec, seal: sealOf(rec) }
+}
+export function opsCertificateHtml(c: Cert, learner: { name: string }, issued = new Date().toISOString().slice(0, 10)) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Certificate: running the reporting function</title><style>body{font-family:Georgia,serif;max-width:46rem;margin:3rem auto;padding:2rem;border:6px double #334;color:#111}h1{font-size:1.6rem}li{margin:.3rem 0}.n{font-size:.8rem;color:#555}</style></head><body>
+<p class="n">Aggregate Report Planner · training certificate</p><h1>Running the periodic safety reporting function</h1>
+<p>This certifies that <b>${esc(learner.name)}</b> met every criterion below: planning, records, compliance and inspection readiness for periodic safety reports.</p>
+<ul>${c.criteria.map((x) => `<li>${esc(x.label)}</li>`).join('')}</ul>
+<p>Issued ${issued}. Verification code: <code>${c.code}</code></p>
+<p class="n">Check it on the Regulatory Skills Passport: ${PASSPORT_PAGE}. ${NOTICE} All products, cases, companies and people are fictional.</p>
+<p class="n">Built by Khan Gulrez Shagufa Fazal Ahmed.</p></body></html>`
 }

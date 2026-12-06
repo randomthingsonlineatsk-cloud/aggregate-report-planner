@@ -79,6 +79,29 @@ export const LESSONS: Lesson[] = [{
       'European Union: the annual safety report of Regulation (EU) 536/2014, Article 43, is a DSUR submitted through CTIS, with the serious adverse reactions assessed against the RSI and the SUSARs they include. India asks for no DSUR; its trials send status reports at the periodicity the permission sets.',
     ] },
   ],
+}, {
+  id: 'L5', title: 'Running the reporting function', minutes: 14,
+  sections: [
+    { heading: 'Plan backwards from the due date', paras: [
+      'A periodic report is a small project with a fixed end. The team works back from the due date: data extraction after the data lock point, database outputs and exposure, other inputs (literature, signals, trials), a first draft, medical review, revision, QC of every number against its source, sign-off, publishing and submission. A few days of buffer before the deadline absorb a gateway or publishing problem.',
+      'Two rules hold whatever the plan: the person who reviews or QCs a draft is not its author, and an EU PSUR is signed off by the EU QPPV, who is responsible for the pharmacovigilance system in the EEA (GVP Module I). Reports that lock on the same day compete for the same people, so the plan also looks at workload and leave.',
+    ] },
+    { heading: 'Records you can trust: audit trails and electronic signatures', paras: [
+      'A validated system keeps a computer-generated, time-stamped audit trail of who created, changed or deleted a record, with the old value kept next to the new one (21 CFR 11.10(e)); EU GMP Annex 11 adds a reason for each change to important data. An entry is never overwritten.',
+      'An electronic signature shows the printed name, the date and time and its meaning, such as authorship, review or approval (11.50), and is linked to the record so it cannot be copied to another one (11.70). It uses two components, a user ID and a password, at the first signing in a session and at least one after that (11.200), and repeated failures are detected and reported (11.300).',
+    ] },
+    { heading: 'Compliance, root causes and CAPA', paras: [
+      'The QPPV oversees how many reports go in on time. Each late report needs a root cause (late case processing, a missed date, a review delay, a gateway problem) and a corrective and preventive action with an owner and a due date. When the CAPA is closed, an effectiveness check shows that it worked, for example that the next reports of that kind were on time.',
+      'Inspectors ask for this evidence: the approval of a report, what changed after review and why, the on-time rate and the CAPAs behind the misses, who reviews the next report. EU pharmacovigilance inspections grade findings as critical, major or minor.',
+    ] },
+    { heading: 'More regions, one PBRER', paras: [
+      'Japan: during the re-examination period a new drug has periodic safety reports every 6 months for 2 years and then every year, due within 70 days; a PBRER on the same ingredient can be attached (PMD Act Enforcement Regulations Article 63; MHLW notice of 17 May 2013). Canada: the annual summary report covers the previous 12 months, is prepared every year and is sent only when Health Canada asks (Food and Drug Regulations C.01.018). Brazil: the RPBR follows the dates ANVISA publishes for each substance and is due 70 days after the DLP, or 90 for periods over 12 months (IN 63/2020).',
+      'Companies aim to write one PBRER on the IBD cycle and reuse it wherever the dates match. ICH E2C(R1) once let a company bridge a gap with a summary bridging report or an addendum report; E2C(R2) dropped both, and the EU states they will not be accepted (GVP VII.B.3). Where a national date differs, the company writes a stand-alone report or agrees a different date with that authority.',
+    ] },
+    { heading: 'After submission: questions from regulators', paras: [
+      'A submitted report can bring questions: an FDA information request, a request for supplementary information in the PSUSA (generally at day 60, with 30 days to reply), a CDSCO query, a Health Canada request for an annual summary report. The reply answers every question with figures from the same database as the report, says where each figure comes from, is approved by someone other than its author, and goes before the deadline in the letter.',
+    ] },
+  ],
 }]
 
 export const QUESTIONS: Question[] = [
@@ -110,4 +133,12 @@ export const QUESTIONS: Question[] = [
   { id: 'q26', lesson: 'L4', q: 'IB edition 3 (adding syncope) took effect in the US on 15 October 2025 and in the EU on 12 November 2025. For a period starting 1 November 2025, is a serious related fainting event expected?', options: ['In the US yes, in the EU no', 'Yes in both', 'No in both', 'In the EU yes, in the US no'], answer: 0, why: 'Each region uses the RSI in effect at the start of the period.' },
   { id: 'q27', lesson: 'L4', q: 'Which item belongs to the US part of a DSUR used as the IND annual report?', options: ['The subjects who dropped out because of an adverse event', 'The EURD list entry', 'The PSUR Repository receipt', 'Sales by region'], answer: 0, why: '21 CFR 312.33(b).' },
   { id: 'q28', lesson: 'L4', q: 'How is the EU annual safety report for a trial submitted?', options: ['Through CTIS, in DSUR format', 'Through the PSUR Repository', 'By email to each member state', 'It is not required'], answer: 0, why: 'Regulation (EU) 536/2014, Article 43.' },
+  { id: 'q29', lesson: 'L5', q: 'Who should do the QC of a PADER\'s numbers?', options: ['Someone other than the author', 'The author, who knows the data best', 'The QPPV in every case', 'Nobody: the database outputs are validated'], answer: 0, why: 'Independent checking is the point of QC: the author does not review or QC their own draft.' },
+  { id: 'q30', lesson: 'L5', q: 'What must an audit trail entry keep when a figure in a report is changed?', options: ['Who, when, the old and the new value (and, for important data, why)', 'Only the new value', 'Only the name of the person', 'Nothing, if the report is still a draft in a validated system'], answer: 0, why: '21 CFR 11.10(e): the change must not obscure what was recorded before; Annex 11 adds the reason.' },
+  { id: 'q31', lesson: 'L5', q: 'What does an electronic signature have to show (21 CFR 11.50)?', options: ['The printed name, the date and time, and the meaning of the signature', 'Only a scanned image of the handwritten signature', 'The password used', 'The IP address of the computer'], answer: 0, why: 'Name, date and time, and meaning (authorship, review, approval or responsibility).' },
+  { id: 'q32', lesson: 'L5', q: 'A PSUR went in 9 days late. What closes the matter properly?', options: ['A root cause, a CAPA with an owner and due date, and an effectiveness check when it is closed', 'A note in the next PSUR', 'Resubmitting the same PSUR', 'Nothing, if the regulator did not complain'], answer: 0, why: 'Late submissions are deviations: investigate, act, and show the action worked.' },
+  { id: 'q33', lesson: 'L5', q: 'How often does Japan want periodic safety reports for a new drug in its first two years?', options: ['Every 6 months', 'Every year', 'Every 3 years', 'Only on request'], answer: 0, why: 'Every 6 months for 2 years, then every year until re-examination ends, each due within 70 days.' },
+  { id: 'q34', lesson: 'L5', q: 'When does a company send its Canadian annual summary report to Health Canada?', options: ['When Health Canada asks for it (it is prepared every year)', 'Every year, 70 days after the DLP', 'With every label change', 'Never: it is only for internal use'], answer: 0, why: 'C.01.018: prepared annually; submitted on request, within the period the request letter sets.' },
+  { id: 'q35', lesson: 'L5', q: 'A national DLP falls three months after the company\'s IBD-based PBRER. What does the EU not accept?', options: ['The older PBRER plus a summary bridging or addendum report', 'A stand-alone PSUR for the EU dates', 'A PSUR on the EURD list dates', 'Discussing the dates with the authority'], answer: 0, why: 'GVP VII.B.3: bridging and addendum reports from E2C(R1) will not be accepted; each PSUR stands alone.' },
+  { id: 'q36', lesson: 'L5', q: 'How are findings graded in an EU pharmacovigilance inspection?', options: ['Critical, major and minor', 'Red, amber and green', 'Level 1 to 5', 'Pass or fail only'], answer: 0, why: 'Critical, major and minor, by their potential effect on patients and public health and the seriousness of the breach.' },
 ]
