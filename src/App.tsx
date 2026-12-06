@@ -14,10 +14,12 @@ import { ReportsView } from './ReportsView'
 import { MissionsP2 } from './MissionsP2'
 import { MissionsP3 } from './MissionsP3'
 import { MissionsP4 } from './MissionsP4'
+import { Progress } from './Progress'
+import { Classroom } from './Classroom'
 import { TrialDataView } from './TrialDataView'
 
-type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'missions'
-const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions']]
+type Tab = 'setup' | 'eurd' | 'calendar' | 'data' | 'reports' | 'learn' | 'missions' | 'classroom'
+const TABS: [Tab, string][] = [['setup', 'Set-up'], ['eurd', 'EURD list'], ['calendar', 'Calendar'], ['data', 'Safety data'], ['reports', 'Reports'], ['learn', 'Learn'], ['missions', 'Missions'], ['classroom', 'Classroom']]
 const REGION_NAME: Record<Region, string> = { US: 'United States', EU: 'European Union', IN: 'India' }
 const REGION_COLOR: Record<Region, string> = { US: 'fill-lab-fda', EU: 'fill-lab-ema', IN: 'fill-lab-cdsco' }
 const REGION_TEXT: Record<Region, string> = { US: 'text-lab-fda', EU: 'text-lab-ema', IN: 'text-lab-cdsco' }
@@ -69,14 +71,16 @@ export default function App() {
         {tab === 'eurd' && <EurdList p={p} setP={setP} />}
         {tab === 'calendar' && <Calendar p={p} setP={setP} actual={actual} expected={expected} findings={findings} />}
         {tab === 'data' && (p.product.code === 'GLV-12' ? <TrialDataView p={p} /> : <DataView p={p} />)}
-        {tab === 'reports' && <ReportsView p={p} setP={setP} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
+        {tab === 'reports' && <ReportsView author={state.learner?.name ?? ''} p={p} setP={setP} expected={expected} drafts={state.drafts} setDrafts={(f) => setState((s) => ({ ...s, drafts: f(s.drafts) }))} who={me} />}
         {tab === 'learn' && <Learn quiz={state.quiz} setAnswer={(q, a) => setState((s) => ({ ...s, quiz: { ...s.quiz, [q]: a } }))} />}
         {tab === 'missions' && <div className="flex flex-col gap-4">
+          <Progress state={state} setState={setState} who={me} />
           <Missions rows={state.m1} setRows={(f) => setState((s) => ({ ...s, m1: f(s.m1) }))} passed={state.missionsPassed} pass={(id) => setState((s) => ({ ...s, missionsPassed: [...new Set([...s.missionsPassed, id])] }))} />
           <MissionsP2 p={projectOf(state, 'HRP-4417', me)} state={state} setState={setState} who={me} goReports={() => setTab('reports')} />
           <MissionsP3 p={projectOf(state, 'HRP-4417', me)} state={state} setState={setState} goReports={() => setTab('reports')} />
           <MissionsP4 p={projectOf(state, 'GLV-12', me)} state={state} setState={setState} who={me} />
         </div>}
+        {tab === 'classroom' && <Classroom state={state} who={me} />}
       </main>
       <footer className="border-t border-border pt-3 text-xs text-muted-foreground">
         Training only. Every product, company, list entry and date is fictional; regulation and guideline names are real. Not a validated system and not regulatory advice. Saved in this browser only (user {me.userId}{me.classId ? `, class ${me.classId}` : ''}). Apache-2.0.

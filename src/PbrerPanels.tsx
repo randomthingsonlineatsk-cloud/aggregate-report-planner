@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Project } from './domain/project'
 import type { Draft } from './domain/reports'
 import {
-  categoryAt, EVIDENCE, labellingSignalFile, literatureIn, METHODS, newImportant, OSTREVIA_SIGNALS, parseSignalsFile, REGULATOR_ACTIONS, rsiChangeFile, signalsIn, signalStatus,
+  categoryAt, EVIDENCE, labellingSignalFile, safetyVariationFile, literatureIn, METHODS, newImportant, OSTREVIA_SIGNALS, parseSignalsFile, REGULATOR_ACTIONS, rsiChangeFile, signalsIn, signalStatus,
   type EffectRow, type Method, type PbrerPart, type RmpItem,
 } from './domain/pbrer'
 import { download } from './domain/store'
@@ -121,9 +121,10 @@ export function PbrerPanels({ d, p, set, setP, who, locked }: { d: Draft; p: Pro
             <label className="flex flex-col gap-1">Proposed CCDS and label wording<textarea className={cn(field, 'min-h-16 text-xs')} value={wording} onChange={(e) => setWording(e.target.value)} /></label>
             <div className="flex flex-wrap gap-2">
               <button className={btn} onClick={() => { const s = x.signals.find((v) => v.id === r.signalId); download(`labelling-signal-${r.id}.json`, JSON.stringify(labellingSignalFile(p, r, wording, s?.validatedOn ?? d.dlp, s?.evaluation ?? ''), null, 2)); setX((xx) => ({ ...xx, handoffs: { ...xx.handoffs, labelling: new Date().toISOString().slice(0, 10) } })) }}>Labelling signal file (Labelling Workbench)</button>
+              <button className={btn} onClick={() => { const next = p.refs.filter((v) => v.kind === 'CCDS').map((v) => Number(v.version)).filter((v) => !Number.isNaN(v)); download(`safety-variation-${r.id}.json`, JSON.stringify(safetyVariationFile(p, r, wording, d.pb?.region === 'EU' ? 'EU PSUR (PBRER format)' : 'PBRER', d.dlp, next.length ? `${Math.floor(Math.max(...next)) + 1}.0` : '', who), null, 2)); setX((xx) => ({ ...xx, handoffs: { ...xx.handoffs, variation: new Date().toISOString().slice(0, 10) } })) }}>Safety variation (Variations Classifier)</button>
               <button className={btn} onClick={() => { download(`rsi-change-${r.id}.json`, JSON.stringify(rsiChangeFile(p, r, d.dlp, who), null, 2)); setX((xx) => ({ ...xx, handoffs: { ...xx.handoffs, rsi: new Date().toISOString().slice(0, 10) } })) }}>RSI change file (Protocol Builder)</button>
             </div>
-            <p className="text-muted-foreground">Exported: label {x.handoffs.labelling ?? 'not yet'}; RSI {x.handoffs.rsi ?? 'not yet'}.</p>
+            <p className="text-muted-foreground">Exported: label {x.handoffs.labelling ?? 'not yet'}; variation {x.handoffs.variation ?? 'not yet'}; RSI {x.handoffs.rsi ?? 'not yet'}.</p>
           </div>
         )) : <p className="text-xs text-muted-foreground">No new important risk in this interval.</p>}
       </section>

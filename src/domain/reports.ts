@@ -23,6 +23,8 @@ export interface Draft {
   pb?: PbrerPart
   /** DSUR only: product, RSI used by region, trial inventory, SAE, SAR and death lists, dropouts. */
   ds?: DsurPart
+  /** Review, versions and sign-off. */
+  review?: import('./review').Review
 }
 
 /** The sections a draft carries (the PBRER keeps the regional part of its own region). */

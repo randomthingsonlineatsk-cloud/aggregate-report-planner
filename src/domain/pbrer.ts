@@ -145,7 +145,7 @@ export const ALTERNATIVES = ['topical corticosteroid', 'alitretinoin', 'photothe
 
 export interface PbrerPart {
   region: Region; refVersion: string | null; signals: PSignal[]; risks: Risk[]; studyExposure: StudyExposureRow[]; studySaes: SaeRow[]
-  literature: Record<string, boolean>; br: BenefitRisk; rmp: Record<string, RmpItem>; handoffs: { labelling?: string; rsi?: string }
+  literature: Record<string, boolean>; br: BenefitRisk; rmp: Record<string, RmpItem>; handoffs: { labelling?: string; rsi?: string; variation?: string }
 }
 
 export function pbrerPart(p: Project, region: Region, start: string, dlp: string): PbrerPart {
@@ -258,6 +258,10 @@ export const names = (text: string, effect: string) => {
 
 export function labellingSignalFile(p: Project, risk: Risk, wording: string, validatedOn: string, evidence: string) {
   return { kind: 'pv-app/labelling-signal', schema: 1, app: { name: 'Aggregate Report Planner', author: 'Khan Gulrez Shagufa Fazal Ahmed' }, notice: 'Training only. Fictional products and cases.', product: { inn: p.product.inn }, signal: { title: risk.name, kind: 'warning', validatedOn, proposedWording: wording, evidence, markets: ['US', 'EU', 'IN'] } }
+}
+/** For the Variations Classifier (Labelling page): the proposed CCDS warning, to classify region by region. */
+export function safetyVariationFile(p: Project, risk: Risk, wording: string, report: string, dlp: string, ccdsVersion: string, who: { userId: string; classId: string | null }) {
+  return { format: 'aggregate/safety-variation', schema: 1, exportedUtc: new Date().toISOString(), ...who, app: { name: 'Aggregate Report Planner', author: 'Khan Gulrez Shagufa Fazal Ahmed' }, notice: 'Training only. Fictional products.', product: { inn: p.product.inn, brand: p.product.brand }, regions: ['us', 'eu', 'in'], foundIn: { report, dataLockPoint: dlp }, change: { kind: 'warning', risk: risk.name, category: categoryAt(risk, dlp), wording, ccdsVersion, date: new Date().toISOString().slice(0, 10) } }
 }
 export function rsiChangeFile(p: Project, risk: Risk, dlp: string, who: { userId: string; classId: string | null }) {
   return { format: 'aggregate/rsi-change', schema: 1, exportedUtc: new Date().toISOString(), ...who, app: { name: 'Aggregate Report Planner', author: 'Khan Gulrez Shagufa Fazal Ahmed' }, notice: 'Training only. Fictional products.', product: { inn: p.product.inn, brand: p.product.brand }, foundIn: { report: 'PBRER', dataLockPoint: dlp }, change: { term: risk.name, category: categoryAt(risk, dlp), proposal: 'Review the RSI at the next annual IB update: consider adding the reaction if trial data meet the RSI criteria.' } }

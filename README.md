@@ -95,15 +95,29 @@ Workbench and IB editions from the Protocol Builder.
 - **Learn**: lesson 4, "The DSUR and its regional parts".
 - **Mission D1**: fix a DSUR with 15 number mismatches (Glyvantra, 1 November 2025 to 31 October 2026).
 
+## Phase 5: review, sign-off and connections (live)
+
+- **Review and sign-off (REV-01)**: name an author and a reviewer (who must differ), save versions and
+  compare them word by word, comment on sections, send for review and sign off. Sign-off needs no high
+  findings, a reason for each medium finding, every comment resolved, and the EU QPPV for an EU PSUR.
+  A signed-off report is locked until it is reopened.
+- **Report file**: each report exports as a sealed file the eCTD Dossier Builder imports into its
+  place (US 5.3.6 or 1.13.15, EU 5.3.6) and the pharmolecule hub checks as the "Report its safety every
+  period" step of the journey.
+- **Hand-offs**: an RSI change goes to the Protocol Builder as a proposal for the IB; a safety
+  variation goes to the Variations Classifier for the label change in the US, the EU and India.
+- **Certificate**: pass the six missions and the four lesson quizzes and sign off one report to get a
+  certificate and a record for the Regulatory Skills Passport (code `ARP-xxxxx-xxxxx`).
+- **Classroom** (optional, the only part that uses a server): instructors create a class on the
+  shared classroom server and set missions as assignments; students join with a code and send their
+  work; the instructor re-scores it in the browser with this app's own scoring, comments, and sees a
+  leaderboard.
+
 ## Sources
 
 ICH E2C(R2) and E2F; GVP Modules V and VII; GVP Module VII and Directive 2001/83/EC Articles 107b to 107g; the EURD list;
 21 CFR 314.80 (including (c)(2)(ii) on PADER content), 600.80 and 312.33; FDA guidance on the PBRER (November 2016); Regulation (EU)
 536/2014 Article 43 and the CTCG Q&A on the RSI; NDCT Rules 2019, Fifth Schedule and Third Schedule.
-
-## Coming next
-
-Phase 5: review, versions and sign-off, the remaining hand-offs, the hub journey step, the certificate and classroom fields.
 
 ## Develop
 

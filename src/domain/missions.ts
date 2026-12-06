@@ -235,7 +235,7 @@ export function b2Requests(p: Project) {
   ]
 }
 export const B2_OUTCOMES = ['Variation: amend the product information (add a venous thromboembolism warning in 4.4 and the reaction in 4.8)', 'Maintenance: no change to the marketing authorisation', 'Suspension of the marketing authorisation', 'Revocation of the marketing authorisation']
-export const B2_IMPLEMENT = ['The CHMP opinion goes to the European Commission, whose decision amends the marketing authorisation; no separate variation is submitted', 'The MAH submits a type IB variation (C.I.3.a) to implement the wording', 'Nothing until the next renewal', 'Each member state decides separately']
+export const B2_IMPLEMENT = ['The CHMP opinion goes to the European Commission, whose decision amends the marketing authorisation; no separate variation is submitted', 'The MAH submits a variation to implement the agreed wording', 'Nothing until the next renewal', 'Each member state decides separately']
 export interface B2Answer { dates: Record<string, string>; answers: Record<string, number>; outcome: number | null; implement: number | null; nextDlp: string }
 export const emptyB2 = (): B2Answer => ({ dates: {}, answers: {}, outcome: null, implement: null, nextDlp: '' })
 

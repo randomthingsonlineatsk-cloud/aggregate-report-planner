@@ -4,6 +4,9 @@ import type { Project } from './domain/project'
 import { buildDraft, checkDraft, draftKey, NIL_OK, documentHtml, FACTS, fillFacts, NUM_RULES, promptsLeft, rebuild, sectionHtml, sectionsFor, type Draft } from './domain/reports'
 import { PBRER_RULES } from './domain/pbrer'
 import { PbrerPanels } from './PbrerPanels'
+import { ReviewPanel, SectionComments } from './ReviewPanel'
+import { reviewOf } from './domain/review'
+import { reportFile } from './domain/certificate'
 import { DsurPanel } from './DsurPanel'
 import { DSUR_RULES } from './domain/dsur'
 import { dataEnd } from './domain/safety'
@@ -13,11 +16,11 @@ import { cn } from './lib/utils'
 
 type Who = { userId: string; classId: string | null }
 
-export function ReportsView({ p, setP, expected, drafts, setDrafts, who }: { p: Project; setP?: (f: (p: Project) => Project) => void; expected: Report[]; drafts: Record<string, Draft>; setDrafts: (f: (d: Record<string, Draft>) => Record<string, Draft>) => void; who: Who }) {
+export function ReportsView({ p, setP, expected, drafts, setDrafts, who, author = '' }: { author?: string; p: Project; setP?: (f: (p: Project) => Project) => void; expected: Report[]; drafts: Record<string, Draft>; setDrafts: (f: (d: Record<string, Draft>) => Record<string, Draft>) => void; who: Who }) {
   const list = expected.filter((r) => ['PADER', 'PADER-1x', 'IN-PSUR', 'PBRER', 'PSUR', 'DSUR', 'INDAR'].includes(r.type) || (r.type === 'ASR' && !expected.some((x) => x.type === 'DSUR' && x.dlp === r.dlp))).sort((a, b) => b.dlp.localeCompare(a.dlp))
   const [open, setOpen] = useState<string | null>(null)
   const d = open ? drafts[open] : null
-  if (d) return <DraftEditor d={d} p={p} setP={setP} who={who} set={(f) => setDrafts((x) => ({ ...x, [d.calId]: f(x[d.calId]) }))} close={() => setOpen(null)} remove={() => { if (confirm('Delete this draft?')) { setDrafts((x) => { const y = { ...x }; delete y[d.calId]; return y }); setOpen(null) } }} />
+  if (d) return <DraftEditor d={d} p={p} setP={setP} who={who} author={author} set={(f) => setDrafts((x) => ({ ...x, [d.calId]: f(x[d.calId]) }))} close={() => setOpen(null)} remove={() => { if (confirm('Delete this draft?')) { setDrafts((x) => { const y = { ...x }; delete y[d.calId]; return y }); setOpen(null) } }} />
   return (
     <section className={panel}>
       <h2 className="mb-1 font-semibold">Reports: {p.product.brand}</h2>
@@ -30,7 +33,7 @@ export function ReportsView({ p, setP, expected, drafts, setDrafts, who }: { p: 
             return (
               <tr key={k} className="border-t border-border">
                 <td className="py-1 pr-2">{r.type === 'DSUR' && expected.some((x) => x.type === 'ASR' && x.dlp === r.dlp) ? 'DSUR (US IND annual report and EU annual safety report)' : TYPE_LABEL[r.type]}</td><td className="pr-2 whitespace-nowrap">{r.start} to {r.dlp}</td><td className="pr-2">{r.due}</td>
-                <td className="pr-2 text-xs">{dr ? `${dr.status}, ${checkDraft(dr, p).filter((f) => f.severity === 'high').length} high findings` : '—'}</td>
+                <td className="pr-2 text-xs">{dr ? `${reviewOf(dr).stage}${reviewOf(dr).signoff ? ` by ${reviewOf(dr).signoff!.by}` : `, ${checkDraft(dr, p).filter((f) => f.severity === 'high').length} high findings`}` : '—'}</td>
                 <td>{r.dlp > dataEnd() ? <span className="text-xs text-muted-foreground">Data not yet available</span> : dr ? <button className={btn} onClick={() => setOpen(k)}>Open</button> : <button className={btnPrimary} onClick={() => { setDrafts((x) => ({ ...x, [k]: buildDraft(r, p, who) })); setOpen(k) }}>Start</button>}</td>
               </tr>
             )
@@ -41,7 +44,7 @@ export function ReportsView({ p, setP, expected, drafts, setDrafts, who }: { p: 
   )
 }
 
-export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: { d: Draft; p: Project; set: (f: (d: Draft) => Draft) => void; close?: () => void; remove?: () => void; hideFill?: boolean; setP?: (f: (p: Project) => Project) => void; who?: Who }) {
+export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who, author = '' }: { d: Draft; p: Project; set: (f: (d: Draft) => Draft) => void; close?: () => void; remove?: () => void; hideFill?: boolean; setP?: (f: (p: Project) => Project) => void; who?: Who; author?: string }) {
   const findings = useMemo(() => checkDraft(d, p), [d, p])
   const [editTables, setEditTables] = useState(false)
   const [preview, setPreview] = useState<Record<string, boolean>>({})
@@ -59,11 +62,12 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
               {close && <button className={btn} onClick={close}>Back to the list</button>}
               <button className={btn} onClick={() => download(`${d.title.replace(/[^A-Za-z0-9]+/g, '-')}.doc`, documentHtml(d, p), 'application/msword')}>Word</button>
               <button className={btn} onClick={print}>Print or PDF</button>
-              <button className={btn} onClick={() => set((x) => ({ ...x, status: x.status === 'final' ? 'draft' : 'final' }))} disabled={!locked && findings.some((f) => f.severity === 'high')} title={!locked && findings.some((f) => f.severity === 'high') ? `Clear the ${findings.filter((f) => f.severity === 'high').length} high findings first${promptsLeft(d).length ? `, including the prompts left in ${promptsLeft(d).length} section(s)` : ''}` : ''}>{locked ? 'Unlock' : 'Mark final'}</button>
+              <button className={btn} title="For the eCTD Dossier Builder (Sequences, Import aggregate report) and the pharmolecule journey" onClick={() => download(`${d.title.replace(/[^A-Za-z0-9]+/g, '-')}.report.json`, JSON.stringify(reportFile(d, p), null, 2))}>Report file</button>
+              {locked && <span className="self-center text-xs text-lab-cdsco">Signed off: reopen it in Review and sign-off to edit.</span>}
               {remove && <button className={btn} onClick={remove}>Delete</button>}
             </div>
           </div>
-          {!locked && promptsLeft(d).length > 0 && <p className="rounded-md bg-lab-amber-soft px-3 py-2 text-xs">{promptsLeft(d).length} section{promptsLeft(d).length === 1 ? '' : 's'} still hold{promptsLeft(d).length === 1 ? 's' : ''} a prompt in [square brackets] ({promptsLeft(d).map((x) => x.title.split('. ')[0]).join(', ')}). Replace each with your own text; the report cannot be marked final until you do.</p>}
+          {!locked && promptsLeft(d).length > 0 && <p className="rounded-md bg-lab-amber-soft px-3 py-2 text-xs">{promptsLeft(d).length} section{promptsLeft(d).length === 1 ? '' : 's'} still hold{promptsLeft(d).length === 1 ? 's' : ''} a prompt in [square brackets] ({promptsLeft(d).map((x) => x.title.split('. ')[0]).join(', ')}). Replace each with your own text; the report cannot be signed off until you do.</p>}
           <fieldset disabled={locked} className="min-w-0 flex flex-col gap-3">
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold">Key figures</h3>{!hideFill && <button className={btn} onClick={() => set((x) => fillFacts(x, p))}>Fill from the data</button>}</div>
@@ -74,6 +78,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
             <label className="flex max-w-xs flex-col gap-1 text-xs">Dictionary stated in the report<input className={field} value={d.dictionary} onChange={(e) => set((x) => ({ ...x, dictionary: e.target.value }))} /></label>
           </fieldset>
         </section>
+        <ReviewPanel d={d} p={p} set={set} author={author} />
         {d.ds && <DsurPanel d={d} p={p} set={set} locked={locked} />}
         {d.pb && <PbrerPanels d={d} p={p} set={set} setP={setP} who={who ?? { userId: d.userId, classId: d.classId }} locked={locked} />}
         {sectionsFor(d).map((s) => {
@@ -85,6 +90,7 @@ export function DraftEditor({ d, p, set, close, remove, hideFill, setP, who }: {
                 ? <div className="report text-sm" dangerouslySetInnerHTML={{ __html: sectionHtml(d, p, d.sections[s.id] ?? '') }} />
                 : <textarea className={cn(field, 'min-h-28 font-mono text-xs')} value={d.sections[s.id] ?? ''} onChange={(e) => set((x) => ({ ...x, sections: { ...x.sections, [s.id]: e.target.value } }))} />}
               {fs.map((f, i) => <p key={i} className="rounded bg-lab-red-soft px-2 py-1 text-xs"><b>{f.rule}</b> {f.message}</p>)}
+              <SectionComments d={d} sectionId={s.id} set={set} by={reviewOf(d).reviewer || 'Reviewer'} />
             </section>
           )
         })}
