@@ -142,6 +142,12 @@ Workbench and IB editions from the Protocol Builder.
   on-time rate against a target, by region and by report type. Each late or overdue report takes a
   root cause and a CAPA with an owner, a due date, a status and an effectiveness check; rules CMP-01
   to CMP-05. A practice history makes three past reports go wrong to work on.
+- **Cross-report check** (Reports tab): a company QC step comparing PBRERs and DSURs that overlap.
+  On a shared DLP (ICH E2F 2.2 allows the DSUR to follow the IBD), the cumulative trial exposure, the
+  cumulative serious adverse events from trials and the important risks should agree or the difference
+  be explained (rules XR-01 to XR-04). Ostrevia's data hold one on purpose: the PBRER estimates the
+  blinded HRP-301 arms from the 3:1 randomisation (E2F 6.1 allows this, with the method stated) while
+  the DSUR presents the trial blinded.
 
 ## Sources
 

@@ -33,6 +33,8 @@ export interface Project {
   plans?: Record<string, import('./timeline').Plan>
   /** Root causes and CAPAs for late reports, and the on-time target. */
   compliance?: import('./compliance').Compliance
+  /** Explanations for cross-report differences, by finding key. */
+  xr?: Record<string, string>
 }
 
 const C1 = ['Upper respiratory tract infection', 'Head pain', 'Nausea', 'Acne', 'Herpes zoster', 'Liver enzymes raised', 'Neutropenia']

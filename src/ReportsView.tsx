@@ -1,3 +1,4 @@
+import { crossCheck, openCross, XR_RULES } from './domain/crossreport'
 import { auditOf, needsReason, record } from './domain/audit'
 import { useMemo, useState } from 'react'
 import { TYPE_LABEL, type Report } from './domain/calendar'
@@ -23,6 +24,7 @@ export function ReportsView({ p, setP, expected, drafts, setDrafts, who, author 
   const d = open ? drafts[open] : null
   if (d) return <DraftEditor d={d} p={p} setP={setP} who={who} author={author} set={(f) => setDrafts((x) => ({ ...x, [d.calId]: f(x[d.calId]) }))} close={() => setOpen(null)} remove={() => { if (confirm('Delete this draft?')) { setDrafts((x) => { const y = { ...x }; delete y[d.calId]; return y }); setOpen(null) } }} />
   return (
+    <div className="flex flex-col gap-4">
     <section className={panel}>
       <h2 className="mb-1 font-semibold">Reports: {p.product.brand}</h2>
       <p className="mb-3 text-xs text-muted-foreground">From the calendar. The database runs to {dataEnd()} and grows by itself: each time the app opens it adds the cases received up to the end of the last full month, so a report becomes writable once its data lock point has passed and that month has ended. One DSUR serves both the US IND annual report and the EU annual safety report.</p>
@@ -42,6 +44,8 @@ export function ReportsView({ p, setP, expected, drafts, setDrafts, who, author 
         </table>
       </div>
     </section>
+      <CrossPanel p={p} setP={setP} drafts={list.map((r) => drafts[draftKey(p, r)]).filter(Boolean)} />
+    </div>
   )
 }
 
@@ -136,5 +140,26 @@ function SnapshotEditor({ d, set }: { d: Draft; set: (f: (d: Draft) => Draft) =>
       </div>}
       {d.type === 'PADER' && <label className="flex flex-col gap-1 text-xs">Index case IDs (one per line)<textarea className={cn(field, 'min-h-24 font-mono text-xs')} value={d.index.join('\n')} onChange={(e) => set((x) => ({ ...x, index: e.target.value.split(/\s+/).filter(Boolean) }))} /></label>}
     </div>
+  )
+}
+
+/** Cross-report consistency between PBRERs and DSURs that overlap (rules XR-01 to XR-04). */
+function CrossPanel({ p, setP, drafts }: { p: Project; setP?: (f: (p: Project) => Project) => void; drafts: Draft[] }) {
+  const fs = crossCheck(drafts, p), open = openCross(fs, p.xr)
+  if (!drafts.some((d) => d.type === 'PBRER') || !drafts.some((d) => d.type === 'DSUR')) return null
+  return (
+    <section className={cn(panel, 'flex flex-col gap-2')}>
+      <h2 className="font-semibold">Cross-report check: PBRER and DSUR</h2>
+      <p className="text-xs text-muted-foreground">A company QC step, not a regulatory requirement. When a PBRER and a DSUR share a data lock point (ICH E2F 2.2 lets the DSUR follow the IBD so the two are synchronised), the same trial exposure, the same serious adverse events from trials and the same important risks should appear in both, or the difference should be explained. Each report must still stand alone (E2F 1.4).</p>
+      <details className="text-xs"><summary className="cursor-pointer">The rules</summary><ul className="mt-1">{XR_RULES.map((r) => <li key={r.id}><b>{r.id}</b> ({r.severity}) {r.text}</li>)}</ul></details>
+      {!fs.length ? <p className="text-sm text-lab-cdsco">The drafted PBRERs and DSURs agree, or do not overlap.</p> : <>
+        <p className="text-xs">{open.length} of {fs.length} difference(s) not yet explained.</p>
+        <ul className="flex flex-col gap-2 text-xs">{fs.map((f) => (
+          <li key={f.key} className={cn('flex flex-col gap-1 rounded border p-2', (p.xr?.[f.key] ?? '').trim() ? 'border-border opacity-80' : f.severity === 'low' ? 'border-border' : 'border-lab-amber')}>
+            <span><b>{f.rule}</b> {f.message} <span className="text-muted-foreground">({f.pbrer} · {f.dsur})</span></span>
+            <input className={field} disabled={!setP} placeholder="Explanation, or what was changed to align them" value={p.xr?.[f.key] ?? ''} onChange={(e) => setP?.((x) => ({ ...x, xr: { ...x.xr, [f.key]: e.target.value } }))} />
+          </li>))}</ul>
+      </>}
+    </section>
   )
 }
